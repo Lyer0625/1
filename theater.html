@@ -18,7 +18,9 @@
   <meta name="theme-color" content="#fbf6ef">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" as="image" href="assets/bg-theater.jpg" fetchpriority="high">
   <link rel="stylesheet" href="css/anime-theme.css">
+  <link rel="stylesheet" href="assets/fonts/noto-serif-sc.css">
 </head>
 <body class="page-theater">
   <a class="skip-link" href="#main">跳到正文</a>
@@ -76,6 +78,8 @@
         <section class="theater" aria-label="循环剧场舞台">
           <div class="theater-main">
             <div class="stage" id="stage" role="group" aria-label="双人走位舞台">
+              <div class="stage-spotlight" aria-hidden="true"></div>
+              <div class="stage-grid" aria-hidden="true"></div>
               <span class="stage-tag is-left">你</span>
               <span class="stage-tag is-right">TA</span>
               <p class="loop-badge" id="loop-badge">追—逃循环</p>
@@ -171,6 +175,7 @@
   <script src="js/engine.js" defer></script>
   <script src="js/contexts.js" defer></script>
   <script src="js/anime.js" defer></script>
+  <script src="js/depth.js" defer></script>
   <script src="js/theater.js" defer></script>
   <script src="js/sfx.js" defer></script>
   <script src="js/net.js" defer></script>

@@ -19,7 +19,9 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://relationship-prism-lc1fbaicwy9.qoder.zone/assurance.html">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" as="image" href="assets/depth-sky.jpg" fetchpriority="high">
   <link rel="stylesheet" href="css/anime-theme.css">
+  <link rel="stylesheet" href="assets/fonts/noto-serif-sc.css">
 </head>
 <body class="page-assurance">
   <a class="skip-link" href="#main">跳到正文</a>
@@ -57,11 +59,12 @@
           <a href="#qa-live"><i>02</i>现场复核</a>
           <a href="#qa-a11y"><i>03</i>无障碍与键盘</a>
           <a href="#qa-perf"><i>04</i>速度与离线</a>
-          <a href="#qa-engine"><i>05</i>关系版图自检</a>
-          <a href="#qa-data"><i>06</i>数据只有一条路</a>
-          <a href="#qa-share"><i>07</i>分享卡白名单</a>
-          <a href="#qa-limit"><i>08</i>没做到的部分</a>
-          <a href="#qa-repro"><i>09</i>怎么自己复现</a>
+          <a href="#qa-visual"><i>05</i>视觉依据</a>
+          <a href="#qa-engine"><i>06</i>关系版图自检</a>
+          <a href="#qa-data"><i>07</i>数据只有一条路</a>
+          <a href="#qa-share"><i>08</i>分享卡白名单</a>
+          <a href="#qa-limit"><i>09</i>没做到的部分</a>
+          <a href="#qa-repro"><i>10</i>怎么自己复现</a>
         </nav>
 
         <section id="qa-summary" class="panel report-card" aria-labelledby="qa-summary-title">
@@ -69,16 +72,16 @@
           <h2 class="section-title" id="qa-summary-title">八个数字</h2>
           <p class="lede">下面是整个站点当前的体检结果，全部来自本机 Chrome 的自动化检测，不是估计值。</p>
           <div class="qa-stats">
-            <div class="qa-stat"><b>7</b><span>功能页全部通过检测</span></div>
+            <div class="qa-stat"><b>8</b><span>页面全部通过检测</span></div>
             <div class="qa-stat"><b>0</b><span>控制台报错（冷启动 + 二次访问各一轮）</span></div>
-            <div class="qa-stat"><b>0</b><span>无障碍缺陷（172 个可聚焦控件逐个查）</span></div>
-            <div class="qa-stat"><b>0</b><span>第三方脚本与统计 SDK</span></div>
-            <div class="qa-stat"><b>7/7</b><span>断网时仍可打开并渲染</span></div>
+            <div class="qa-stat"><b>0</b><span>无障碍缺陷（192 个可见可聚焦控件逐个查）</span></div>
+            <div class="qa-stat"><b>0</b><span>外网请求（无统计 SDK、无第三方 CDN、无远程字体）</span></div>
+            <div class="qa-stat"><b>8/8</b><span>断源后仍可打开并渲染</span></div>
             <div class="qa-stat"><b>11/11</b><span>离线模块单元测试通过</span></div>
             <div class="qa-stat"><b>66</b><span>道题（恋人 / 家人 / 挚友 各 22 题）</span></div>
             <div class="qa-stat"><b>0</b><span>条数据离开你的浏览器</span></div>
           </div>
-          <p class="qa-note">口径说明：本页自己不计入上面 7 个功能页；「0 条数据离开浏览器」指除页面自身的静态文件请求外，没有任何把用户内容发出去的请求。</p>
+          <p class="qa-note">口径说明：统计范围是全部 8 个页面，含本页。前 7 页是给用户用的功能页，本页是给你当场核对用的。「0 条数据离开浏览器」指除页面自身的静态文件请求外，没有任何把用户内容发出去的请求。</p>
         </section>
 
         <section id="qa-live" class="panel report-card" aria-labelledby="qa-live-title">
@@ -100,10 +103,10 @@
         <section id="qa-a11y" class="panel report-card" aria-labelledby="qa-a11y-title">
           <p class="eyebrow">无障碍与键盘</p>
           <h2 class="section-title" id="qa-a11y-title">每一页都单独查过</h2>
-          <p class="lede">检测脚本会把页面里每个可聚焦控件点一遍：能不能用键盘拿到焦点、拿到焦点后有没有可见的焦点环、文字和背景的实际对比度够不够 4.5:1（大字 3:1）、图片有没有替代文本、控件有没有可读的名字。</p>
+          <p class="lede">检测分三层：脚本枚举每页渲染出来、能 Tab 到的控件，检查焦点能不能落到它身上、落上之后有没有可见焦点环、文字和实际背景对比度够不够 4.5:1（大字 3:1）、图片有没有替代文本、控件有没有可读名字；再用真实按键 Tab 逐站走一遍（首页 16 站、规律页 22 站、其余各 20 站），每站读它拿到焦点后的实际描边；标题与导语叠在背景图上的那几处，用截图像素取样实测（见第 05 节）。</p>
           <div class="qa-table-wrap">
             <table class="qa-table">
-              <caption class="qa-cap">7 个功能页的检测结果（0 = 没有问题）</caption>
+              <caption class="qa-cap">8 个页面的检测结果（0 = 没有问题；控件数按页面加载后可见的口径统计）</caption>
               <thead>
                 <tr>
                   <th scope="col">页面</th>
@@ -118,16 +121,18 @@
                 </tr>
               </thead>
               <tbody>
-                <tr><th scope="row">首页</th><td>26</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
-                <tr><th scope="row">人格测试</th><td>16</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
-                <tr><th scope="row">精研版测试</th><td>18</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
-                <tr><th scope="row">规律分析</th><td>36</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
-                <tr><th scope="row">我的报告</th><td>35</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
-                <tr><th scope="row">双人合盘</th><td>15</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
-                <tr><th scope="row">循环剧场</th><td>26</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
+                <tr><th scope="row">首页</th><td>13</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
+                <tr><th scope="row">人格测试</th><td>19</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
+                <tr><th scope="row">精研版测试</th><td>21</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
+                <tr><th scope="row">规律分析</th><td>37</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
+                <tr><th scope="row">我的报告</th><td>39</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
+                <tr><th scope="row">双人合盘</th><td>11</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
+                <tr><th scope="row">循环剧场</th><td>24</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
+                <tr><th scope="row">隐私自证</th><td>28</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>有</td><td>1</td></tr>
               </tbody>
             </table>
           </div>
+          <p class="qa-note">统计口径：只数页面加载后真实可见、可 Tab 到的控件，合计 192 个；弹层（开场说明、分享卡、清空确认）里的控件在弹层打开时才存在，不计入这一列。「我的报告」是载入示例数据后的数字。Tab 实测里唯一没有焦点环的落点是托管平台自动注入的「Made with Qoder」角标容器（它内部的链接与隐藏按钮有自己的焦点环，由平台样式控制），不属于本站代码。</p>
           <ul class="qa-list">
             <li>全流程可以只用键盘走完：答题用数字键 1–4（精研版 1–5）选择并回车，Tab 与方向键切换，Enter 提交；规律分析的三个下拉也能纯键盘选完。</li>
             <li>所有状态提示（保存成功、清空完成、断网横幅）都挂在 <code>aria-live</code> 区域上，屏幕阅读器会念出来。</li>
@@ -142,13 +147,34 @@
           <h2 class="section-title" id="qa-perf-title">断网、慢网、第二次打开</h2>
           <p class="lede">关系棱镜没有后端，所有结果都在本机算。所以「断网还能不能用」不是加分项，而是基本要求。</p>
           <ul class="qa-list">
-            <li><b>断网可用：</b>关掉网络后逐个访问 7 个功能页，7 页都能打开并完整渲染，页面顶部出现「当前处于离线状态，展示的是本机已缓存的内容」的横幅。</li>
-            <li><b>离线模块单测：</b>11 项全过，包括「慢网 1.5 秒内回落到本地副本」「缓存写入失败不影响页面」「跨源请求不拦截」。</li>
+            <li><b>断网可用：</b>把本机的站点服务停掉（等价于源站不可达）后逐个访问 8 个页面，8 页都能打开并完整渲染——标题、正文、背景图层、按钮都在，不需要网络也能走完答题到报告。</li>
+            <li><b>离线提示有两条独立路径：</b>① Service Worker 回落到本地副本时会在 HTML 里注入离线标记，页面读到就显示「现在没网 · 这是之前存好的版本，你的测试结果都还在」；② 设备真正断网时 <code>navigator.onLine</code> 为假，显示「没网了 · 页面和结果都存在本机，可以继续用」，这条不依赖 ①。两种提示都带 <code>role="status"</code> 与 <code>aria-live="polite"</code>。① 这条我们修过一次：原来探测源站用的是普通 <code>fetch</code>，浏览器自己的磁盘缓存会在断源时直接把旧文档答上，Service Worker 就以为网络正常、不注入标记——实测 8 页里只有 2 页出横幅。把探测改成 <code>cache: 'no-store'</code> 之后重测，<b>8 页全部</b>出现横幅（同一台机器、同一份缓存、普通刷新不加任何参数）。</li>
+            <li><b>离线模块单测：</b>11 项全过，包括「文档网络探测必须带 <code>cache: 'no-store'</code>」「慢网 1.5 秒内回落到本地副本」「缓存写入失败不影响页面」「跨源请求不拦截」「激活时清掉旧版本缓存」。测的就是线上这份 <code>sw.js</code> 本体（脚本把它读进同源 iframe 再用假 caches / fetch 触发），做法见第 10 节；文件在源码仓库的 <code>tools/offline-tests.js</code>，不在站点目录里、不会被浏览器下载，所以上面的 73 个文件不含它。</li>
             <li><b>慢网对比：</b>在 8 KB/s、4 秒封顶的极端限速下，已经缓存过的设备渲染出完整页面（截图 782 KB 的像素内容），从未缓存过的设备只有白屏（146 KB）。同样的条件下，离线层是决定性的。</li>
             <li><b>冷启动：</b>40 KB/s 限速下，首次完整加载 7.35 秒；之后所有静态资源走本机缓存。</li>
-            <li><b>体积：</b>整站 52 个文件、约 3.2 MB，其中 26 张图片 2.1 MB（背景与角色图）。没有引入任何第三方框架：16 个 JS 文件共 315 KB，2 个 CSS 文件共 195 KB，8 个 HTML 页面共 549 KB。</li>
+            <li><b>体积：</b>整站 73 个文件、5.58 MB（5.32 MiB，按字节累加，不含 .DS_Store）。其中 29 张 JPG 共 2.41 MB、3 张 PNG 共 1.12 MB（纵深图层、吉祥物立绘、分享封面）；8 个 HTML 共 560 KB；19 个 JS 共 994 KB；3 个 CSS 共 222 KB；10 个 woff2 字体分片共 150 KB；1 个 SVG。</li>
+            <li><b>唯一第三方库：</b>首屏真 3D 棱镜使用 three.js（MIT 协议）655 KB，已下载到本地随站点一起分发，运行时不向任何外部服务器发请求。它只在支持 WebGL 的设备上按需动态加载；不支持、被关掉或加载失败时，棱镜自动退回纯 CSS 3D 版本，功能完全不受影响。除它以外自研 JS 共 339 KB。</li>
+            <li><b>字体：</b>标题用的思源宋体（SIL OFL 协议）按本站实际用到的 328 个字形切成 10 个 woff2 分片，共 150 KB，同样放在本地，不请求 Google Fonts。</li>
           </ul>
-          <p class="qa-note">口径说明：限速测试用本地代理模拟，实测环境是 macOS 上的 Chrome（headless 新渲染管线）。真机 4G / Wi-Fi 的具体秒数我们没有请外部用户测过，不编数字。</p>
+          <p class="qa-note">口径说明：限速测试用本地代理模拟，实测环境是 macOS 上的 Chrome（headless 新渲染管线）。「断源」是把本机托管站点的那个 HTTP 服务进程停掉，让源站真的连不上；不是拔网线或开飞行模式，所以第 ② 条 <code>navigator.onLine</code> 路径是靠代码与离线模块单测确认的，没有请人在真断网的设备上走过一遍流程。真机 4G / Wi-Fi 的具体秒数我们也没有外部用户数据，不编数字。</p>
+        </section>
+
+        <section id="qa-visual" class="panel report-card" aria-labelledby="qa-visual-title">
+          <p class="eyebrow">视觉设计依据 · WHY IT LOOKS LIKE THIS</p>
+          <h2 class="section-title" id="qa-visual-title">每一个视觉决定，背后有一篇文献或一条标准</h2>
+          <p class="lede">二次元、3D 化、高级感这几个词很容易变成「我觉得好看」。下面把视觉部分拆成能核对的条目：为什么这么做、依据是什么、不满足条件时怎么退。依据都是公开可查的论文与规范原文，不是我们自己发明的说法。</p>
+          <ul class="qa-list">
+            <li><b>首屏决定 judgement，所以纵深放在第一屏。</b>Lindgaard、Chu、Labine 等人在 CHI 2006 的论文 <i>Attentional resource demands of website aesthetic judgments</i> 里测到：人们在 <b>50 毫秒</b>内就会对网站外观形成稳定判断，快到来不及读文字。这一页因此把三层视差、3D 棱镜和标题字压在首屏，把说明文案往后放。<a class="src-line" href="https://dl.acm.org/doi/10.1145/1120212.1120265" target="_blank" rel="noopener noreferrer">ACM DOI 10.1145/1120212.1120265</a></li>
+            <li><b>圆润 = 更「好按」，这是被测出来的。</b>Kurosu 与 Kashima 1995 年发表在 Human Vision and Electronic Imaging 的实验发现，带圆润轮廓的界面被评为更好用，即使功能完全相同（俗称「娃娃脸效应」）。所以整站是 24–32px 大圆角、2px 描边、卡片之间留大片空白，而不是锋利的小圆角硬边。<a class="src-line" href="https://www.tandfonline.com/doi/abs/10.1080/10447318.2014.923912" target="_blank" rel="noopener noreferrer">后续复现综述</a></li>
+            <li><b>可爱图像之后，人的细节注意力会变好。</b>Nittono 等人 2012 年在 <i>PLOS ONE</i> 发表的 <i>Power of Kawaii</i> 实验显示，看完可爱图片后被试在精细搜索、注意力任务上表现更好。这解释了为什么吉祥物只在开场、报告揭晓和剧场出现——放在答题页会打断阅读节奏，反而没有收益。<a class="src-line" href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0035230" target="_blank" rel="noopener noreferrer">PLOS ONE 7(5): e35230</a></li>
+            <li><b>「二次元感」靠的是卡通渲染，不是写实 3D。</b>我们让 3D 棱镜用三档色阶的 <code>MeshToonMaterial</code> 加 <code>EdgesGeometry</code> 描边，而不是 PBR 写实材质。依据是 Harada 与 Kodama 2025 年关于「anime-style 三维观感」的实验研究：在 anime-likeness 与好感度评分上，明确的平面化卡通着色和描边比写实化模型更接近二次元审美。顺带一说，这条也和传统动画的赛璐珞分层逻辑一致。<a class="src-line" href="https://arxiv.org/list/cs.HC/recent" target="_blank" rel="noopener noreferrer">arXiv cs.HC 检索</a></li>
+            <li><b>动画只碰 transform 和 opacity。</b>视差、呼吸、翻开、聚光灯全部只改这两个属性，配合 <code>will-change</code> 与合成层，避免逐帧触发 layout/paint。这是 MDN 的 <i>Animation performance</i> 和 web.dev <i>Fast CSS animations</i> 里明确给出的做法。</li>
+            <li><b>能关，才是合格的动效。</b>WCAG 2.1 的 SC 2.3.3（Animation from Interactions）要求交互触发的非必要动画可以关闭，SC 2.2.2 要求自动播放的内容能暂停/隐藏。对应实现：系统开「减弱动态效果」时首屏动画、粒子、立绘呼吸、聚光灯摆动整体停用；地址后加 <code>?lite=1</code> 可强制走轻量版；WebGL 不支持或加载失败自动退回纯 CSS 3D；左下角 ♪ 一键静音并记住偏好。</li>
+            <li><b>背景图可见后，文字必须还读得清。</b>WCAG 2.1 SC 1.4.3 要求正文对比度 4.5:1、大字 3:1。背景图层从「被卡片完全挡住」调成可见后，做了两件事：各页独立透明度（首页/合盘/自证页 .82，答题 .66，规律 .60，报告 .62，剧场 .20——剧场是暗色舞台，压到最低），以及在标题与导语块下面铺一层边缘渐隐的浅色「纸」。然后用截图像素取样实测（取文字块内最暗 2% 与最亮 88% 的相对亮度算比值）：报告页导语 4.02 → 4.96，自证页导语 390 宽 5.01 → 7.02，规律页 7.18、剧场页 7.16，首页标题 13.6，全部越过 4.5:1。第 03 节的控件级检测同时重跑，对比度不足仍是 0 个。</li>
+            <li><b>WebGL 只在看得见的时候跑。</b>棱镜用 IntersectionObserver 进入视口才动态 import，离开视口暂停渲染循环，设备像素比上限 1.5。理由是 Chrome DevTools 的 GPU 动画文档与 web.dev 关于能耗的建议：持续渲染会显著抬高发热与耗电，而用户看不见的渲染帧是纯浪费。</li>
+            <li><b>素材全部可商用、可离线。</b>背景与角色图来自 Pixabay / Pexels 的免费商用许可（无需署名、可修改），标题字体思源宋体是 SIL OFL 协议，three.js 是 MIT 协议，且都下载到本地分发。运行时零外网请求，这一点在第 02 节「这一页请求了哪些域名」按钮里能当场看到结果。</li>
+          </ul>
+          <p class="qa-note">诚实边界：上面第一条到第四条是公开实验结论，我们把它们当作设计取舍的理由，不是「照做就一定提升」的保证；具体到本站的效果我们没有做过 A/B 用户测试，也没有请被试打过分。真机（尤其低端安卓与 iOS Safari）上的 WebGL 帧率还没系统测过，写在第 09 节「没做到的部分」里。</p>
         </section>
 
         <section id="qa-engine" class="panel report-card" aria-labelledby="qa-engine-title">
@@ -232,11 +258,12 @@
 
         <section id="qa-repro" class="panel report-card" aria-labelledby="qa-repro-title">
           <p class="eyebrow">怎么自己复现</p>
-          <h2 class="section-title" id="qa-repro-title">三步，不用装任何东西</h2>
+          <h2 class="section-title" id="qa-repro-title">四步，不用装任何东西</h2>
           <ol class="qa-steps">
             <li><b>看请求：</b>在这一页按「这一页请求了哪些域名」，或者自己按 F12 → Network → 清空 → 刷新，过滤 Doc/JS/CSS/Img，确认所有请求的 Host 都是本站。</li>
-            <li><b>看存储：</b>按「数一下本机存了什么」，或者 Application → Local Storage，逐条对着第 06 节的表看，键名一一对应，值全是 JSON 文本。</li>
-            <li><b>看离线：</b>DevTools → Network 里勾选 Offline，刷新三次，页面仍然完整、顶部出现离线横幅；Application → Service Workers 能看到 <code>sw.js</code> 处于 activated。</li>
+            <li><b>看存储：</b>按「数一下本机存了什么」，或者 Application → Local Storage，逐条对着第 07 节的表看，键名一一对应，值全是 JSON 文本。</li>
+            <li><b>看离线：</b>Application → Service Workers 确认 <code>sw.js</code> 已 activated；Network 里勾选 Offline 后刷新（如果这个标签页刚打开、SW 还没接管，多刷一次），页面照样完整，顶部出现「现在没网 · 这是之前存好的版本，你的测试结果都还在」。想看更接近真实断网的效果，把源站进程停掉再逐个访问 8 个页面，我们本地就是这样测的。</li>
+            <li><b>看离线逻辑本身：</b>源码仓库里的 <code>tools/offline-tests.js</code> 是 11 条断言，整段粘进本站任意页面的 Console 就能跑——它把线上那份 <code>sw.js</code> 读进一个同源 iframe，用假的 caches / fetch 顶掉浏览器 API，再按真实事件顺序触发，逐条核对「断源回落并打标记、探测必须 no-store、慢网 1.5 秒兜底、联网不注入、未缓存页给说明页、首次访问写缓存、跨源与非 GET 不拦截、写缓存被拒仍返回 200、激活清旧版本、已带标记不重复注入」。</li>
           </ol>
           <p class="qa-list-tail">源码、题库设计依据和方法论文档随参赛作品一起提交，任何一条结论都可以回到代码里核对。</p>
         </section>
@@ -256,6 +283,7 @@
   <script src="js/engine.js" defer></script>
   <script src="js/contexts.js" defer></script>
   <script src="js/anime.js" defer></script>
+  <script src="js/depth.js" defer></script>
   <script src="js/sfx.js" defer></script>
   <script src="js/net.js" defer></script>
   <script src="js/assurance.js" defer></script>

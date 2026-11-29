@@ -1263,6 +1263,82 @@
     ctx.restore();
   }
 
+  var spriteImg = null;
+  var spriteKeyed = null;
+
+  /* 米白底抠图：从四边洪水填充，只去掉与背景连成一片的浅色，
+     角色内部的浅色（斗篷、高光）保留。同源图片，canvas 不被污染。 */
+  function keySprite(img) {
+    try {
+      var w = img.naturalWidth;
+      var h = img.naturalHeight;
+      if (!w || !h) return null;
+      var cv = document.createElement('canvas');
+      cv.width = w;
+      cv.height = h;
+      var cx = cv.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(img, 0, 0);
+      var d = cx.getImageData(0, 0, w, h);
+      var px = d.data;
+      var r0 = px[0];
+      var g0 = px[1];
+      var b0 = px[2];
+      function near(i) {
+        return Math.abs(px[i] - r0) + Math.abs(px[i + 1] - g0) + Math.abs(px[i + 2] - b0) < 46;
+      }
+      var seen = new Uint8Array(w * h);
+      var q = [];
+      function push(x, y) {
+        if (x < 0 || y < 0 || x >= w || y >= h) return;
+        var p = y * w + x;
+        if (seen[p] || !near(p * 4)) return;
+        seen[p] = 1;
+        q.push(p);
+      }
+      for (var x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+      for (var y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+      while (q.length) {
+        var p = q.pop();
+        var cxp = p % w;
+        var cyp = (p - cxp) / w;
+        push(cxp + 1, cyp);
+        push(cxp - 1, cyp);
+        push(cxp, cyp + 1);
+        push(cxp, cyp - 1);
+      }
+      for (var i = 0; i < w * h; i++) px[i * 4 + 3] = seen[i] ? 0 : 255;
+      for (var yy = 1; yy < h - 1; yy++) {
+        for (var xx = 1; xx < w - 1; xx++) {
+          var pp = yy * w + xx;
+          if (!seen[pp] && (seen[pp - 1] || seen[pp + 1] || seen[pp - w] || seen[pp + w])) {
+            px[pp * 4 + 3] = 150;
+          }
+        }
+      }
+      cx.putImageData(d, 0, 0);
+      return cv;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function loadSprite(code) {
+    if (!code || !/^[A-Za-z]{4}$/.test(String(code))) return;
+    var img = new Image();
+    img.onload = function () {
+      spriteImg = img;
+      spriteKeyed = keySprite(img);
+      drawCard(personality, pattern);
+      var pageImg = document.getElementById('mbti-avatar-img');
+      if (pageImg && spriteKeyed) {
+        /* 页面立绘改用抠好的透明图，米白方块不会再露出来 */
+        pageImg.src = spriteKeyed.toDataURL('image/png');
+        pageImg.classList.add('is-keyed');
+      }
+    };
+    img.src = 'assets/avatars/' + String(code).toLowerCase() + '.jpg';
+  }
+
   function drawCard(data, patternData) {
     var ctx = canvas.getContext('2d');
     var W = canvas.width;
@@ -1350,7 +1426,25 @@
       nameY += 82;
     });
 
-    drawMascot(ctx, 908, 300, 150);
+    if (spriteKeyed || spriteImg) {
+      var ss = 312;
+      var sx = 872 - ss / 2;
+      var sy = 296 - ss / 2;
+      ctx.save();
+      ctx.fillStyle = 'rgba(51, 38, 61, .1)';
+      ctx.beginPath();
+      ctx.ellipse(872, 452, 96, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (spriteKeyed) {
+        ctx.drawImage(spriteKeyed, sx, sy, ss, ss);
+      } else {
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.drawImage(spriteImg, sx, sy, ss, ss);
+      }
+      ctx.restore();
+    } else {
+      drawMascot(ctx, 908, 300, 150);
+    }
     sparkle(ctx, 982, 206, 14, accent);
     sparkle(ctx, 846, 205, 9, '#7da7d9');
     sparkle(ctx, 1002, 368, 8, '#b79ce6');
@@ -1534,6 +1628,7 @@
   }
 
   drawCard(personality, pattern);
+  loadSprite(personality && personality.mbti && personality.mbti.code);
 
   function shareText() {
     var lines = ['【我的关系棱镜】'];

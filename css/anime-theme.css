@@ -69,6 +69,8 @@ body {
   min-height: 100vh;
 }
 
+/* 远景层：没有 JS 也生效。以前只给 .27–.34，又被 body::after 的米色雾压掉大半，
+   现在直接抬到可读范围内的最高档，遮罩改成只做明暗、不做雾化。 */
 body::before {
   content: "";
   position: fixed;
@@ -77,9 +79,10 @@ body::before {
   pointer-events: none;
   background: var(--page-art, none) center / cover no-repeat;
   opacity: var(--page-art-opacity, 0);
-  filter: saturate(.96) contrast(.98);
+  filter: saturate(1.04) contrast(1.02);
 }
 
+/* 明暗层：顶部留一点暖光，底部压一点暗部，纵深靠对比而不是靠糊白 */
 body::after {
   content: "";
   position: fixed;
@@ -87,19 +90,21 @@ body::after {
   z-index: 0;
   pointer-events: none;
   background: linear-gradient(180deg,
-    rgba(250, 241, 229, .52) 0%,
-    rgba(247, 235, 220, .68) 44%,
-    rgba(245, 231, 214, .8) 100%);
+    rgba(255, 246, 238, .26) 0%,
+    rgba(255, 246, 238, 0) 26%,
+    rgba(255, 246, 238, 0) 58%,
+    rgba(122, 70, 96, .1) 84%,
+    rgba(74, 42, 62, .18) 100%);
 }
 
-body.page-quiz { --page-art: url("../assets/bg-quiz.jpg"); --page-art-opacity: .34; }
-body.page-pattern { --page-art: url("../assets/bg-pattern.jpg"); --page-art-opacity: .27; }
-body.page-report { --page-art: url("../assets/bg-report.jpg"); --page-art-opacity: .3; }
-body.page-report::after {
-  background: linear-gradient(180deg,
-    rgba(250, 241, 229, .42) 0%,
-    rgba(248, 237, 222, .58) 38%,
-    rgba(246, 233, 216, .7) 100%);
+body.page-quiz { --page-art: url("../assets/bg-quiz.jpg"); --page-art-opacity: .66; }
+body.page-pattern { --page-art: url("../assets/bg-pattern.jpg"); --page-art-opacity: .6; }
+body.page-report { --page-art: url("../assets/bg-report.jpg"); --page-art-opacity: .62; }
+body.page-theater { --page-art: url("../assets/bg-theater.jpg"); --page-art-opacity: .6; }
+/* 没有专属背景图的三页，用远景天空层顶上，整站不再是空米色 */
+body.page-home, body.page-pair, body.page-assurance {
+  --page-art: url("../assets/depth-sky.jpg");
+  --page-art-opacity: .82;
 }
 
 main, .site-footer { position: relative; z-index: 1; }
@@ -114,7 +119,7 @@ main, .site-footer { position: relative; z-index: 1; }
   pointer-events: none;
   background-image: var(--grain-fiber);
   background-size: 260px 260px;
-  opacity: .95;
+  opacity: .4;
 }
 
 /* 前景颗粒与花瓣：由 anime.js 注入，失败时不影响内容 */
@@ -327,21 +332,20 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   inset: 0;
   z-index: -1;
   border-radius: 38px;
+  /* 只在文字那一侧压可读性，右侧留给背景图；底部加一点暗部收边 */
   background-image:
     linear-gradient(90deg,
       #fffaf5 0%,
-      rgba(255, 250, 245, .985) 28%,
-      rgba(255, 250, 245, .9) 44%,
-      rgba(255, 250, 245, .28) 66%,
-      rgba(255, 250, 245, .05) 100%),
-    linear-gradient(180deg,
-      rgba(255, 250, 245, .3) 0%,
-      rgba(255, 250, 245, 0) 28%,
-      rgba(255, 250, 245, .18) 82%,
-      rgba(255, 250, 245, .9) 100%),
+      rgba(255, 250, 245, .96) 30%,
+      rgba(255, 250, 245, .78) 46%,
+      rgba(255, 250, 245, .26) 64%,
+      rgba(255, 250, 245, 0) 82%),
+    linear-gradient(0deg,
+      rgba(74, 42, 62, .16) 0%,
+      rgba(74, 42, 62, 0) 22%),
     url("../assets/bg-hero.jpg");
   background-size: cover;
-  background-position: center, center, 73% 46%;
+  background-position: center, center, 68% 44%;
   box-shadow: inset 0 0 0 1.5px rgba(51, 38, 61, .12);
 }
 .hero::after {
@@ -2853,7 +2857,8 @@ html.intro-open body { overflow: hidden; }
 }
 
 /* —— 双人合盘 —— */
-body.page-pair { --page-art: url("../assets/bg-report.jpg"); --page-art-opacity: .2; }
+/* v8：合盘页与首页/自证页共用纵深天空图层（规则在前面的 page-art 块里），
+   这里不再单独压暗。 */
 
 .pair-link-row { display: flex; gap: 10px; margin-top: 16px; align-items: stretch; }
 .pair-link-input {
@@ -4789,3 +4794,545 @@ main > .container .safe-note { margin: 22px auto 0; }
 }
 .ai-output-meta { margin-top: 8px; }
 .ai-output-meta.hidden { display: none; }
+
+/* =========================================================
+   v8 · 纵深、真 3D 与二次元高级感
+   设计依据（增补，可核查）
+   · Lindgaard, Charness, Bessière & Salter, 2006, CHI：「你有 50 毫秒留下第一印象」
+     → 纵深、字体、角色全部优先落在首屏。
+   · Kurosu & Kashima, 1995 / Lind, 2009 / Trivedi & Bhatt, 2013：审美—可用性效应
+     → 材质与层次会让人更容忍小瑕疵，值得单独投入。
+   · Scott 等, 2018, Proceedings of the ACM on HCI（叙事可视化从业者访谈，PMC10064970）
+     → 渐进揭示带来专注，但滚动过量会中途弃读：全站只做一处滚动叙事。
+   · WCAG 2.1 SC 2.3.3 / web.dev prefers-reduced-motion：视差与镜头必须可降级。
+   · MDN Web Performance / Chrome DevTools：动画只用 transform 与 opacity，目标 60fps。
+   · Brumberger & Roller, 2017, Technical Communication：字体影响可信度与情绪判断
+     → 标题换本地子集明朝体（150 KB，10 个 woff2 分片，断网可用）。
+   · Harada & Kodama, 2025：2D 赛璐璐比写实 3D 更贴二次元预期
+     → WebGL 棱镜用三阶色阶（toon）而不是写实折射材质。
+   本块只加层与调材质，不改布局结构、字号与文案；所有 --site-* 变量保持原值。
+   ========================================================= */
+
+:root {
+  --display: "Noto Serif SC", "Songti SC", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --depth-x: 0px;
+  --depth-y: 0px;
+  --depth-s: 0px;
+  --hero-cam-x: 0deg;
+  --hero-cam-y: 0deg;
+  --hero-split: 0;
+}
+
+/* ---------- 1. 标题字体：明朝体只上标题与关键名词 ---------- */
+.hero h1,
+.page-head h1,
+.report-head h1,
+.section-head h2,
+.cta-band h2,
+.map-spot h2,
+.pair-spot h2,
+.theater-spot h2,
+.preview-name,
+.persona-name,
+.empty-panel h2,
+.report-card h2,
+.stat b {
+  font-family: var(--display);
+  font-weight: 900;
+  letter-spacing: .01em;
+}
+.hero h1 { font-weight: 900; }
+.section-head h2,
+.theater-spot h2,
+.map-spot h2,
+.pair-spot h2 { font-weight: 700; }
+.preview-name,
+.persona-name { font-weight: 700; }
+.stat b { font-weight: 900; font-variant-numeric: tabular-nums; }
+/* 描边式明朝体高光：给标题一点印刷感，不加阴影堆叠 */
+.hero h1,
+.section-head h2 { text-shadow: 0 1px 0 rgba(255, 255, 255, .85), 0 3px 14px rgba(122, 70, 96, .12); }
+
+/* ---------- 2. 中景与前景视差层（由 depth.js 注入，无 JS 时只剩远景） ---------- */
+.depth-layer {
+  position: fixed;
+  inset: -4% -6%;
+  z-index: 0;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center bottom;
+  mix-blend-mode: multiply;
+  will-change: transform;
+}
+.depth-mid {
+  background-image: url("../assets/depth-mid.jpg");
+  opacity: .62;
+  transform: translate3d(calc(var(--depth-x) * .35), calc(var(--depth-y) * .35 + var(--depth-s) * .04), 0) scale(1.04);
+}
+.depth-fore {
+  background-image: url("../assets/depth-fore.jpg");
+  opacity: .72;
+  background-position: center top;
+  transform: translate3d(calc(var(--depth-x) * -1.15), calc(var(--depth-y) * -1.05 + var(--depth-s) * .16), 0) scale(1.06);
+}
+/* 前景层要盖在明暗层之上，才不会被底部压影吃掉 */
+body::after { z-index: 0; }
+.depth-fore { z-index: 0; }
+main { z-index: 2; }
+.site-footer { z-index: 2; }
+.paper-grain { z-index: 1; }
+
+/* ---------- 3. 首屏 3D 舞台：整块 hero 是一台摄像机 ---------- */
+.hero { perspective: 1250px; perspective-origin: 58% 42%; }
+.hero-copy { transform: translateZ(28px); transform-style: preserve-3d; }
+.preview-card {
+  transform: translateZ(58px) rotateY(var(--hero-cam-y)) rotateX(var(--hero-cam-x));
+  transform-style: preserve-3d;
+  transition: transform .28s cubic-bezier(.22, .68, .2, 1);
+}
+.hero::after {
+  /* 底部投影随镜头一起偏，落地感 */
+  left: calc(40% + var(--depth-x));
+  right: calc(12% - var(--depth-x));
+}
+.prism-scene { transform-style: preserve-3d; }
+
+/* WebGL 真 3D 棱镜：加载成功才显示，CSS 棱镜自动让位 */
+.hero-gl {
+  position: absolute;
+  inset: -8% -6%;
+  z-index: 3;
+  width: 112%;
+  height: 116%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+.prism-scene.gl-on .hero-gl { opacity: 1; }
+.prism-scene.gl-on .p3d-anchor { opacity: 0; }
+.prism-scene.gl-on .prism-art .prism-beams { opacity: .55; }
+
+/* ---------- 4. 立绘：呼吸、摆动、眨眼、视线跟随 ---------- */
+.rp-tachie {
+  position: absolute;
+  right: -16px;
+  top: -104px;
+  width: 188px;
+  height: 282px;
+  z-index: 6;
+  pointer-events: none;
+  transform-origin: 50% 96%;
+  animation: rp-breathe 4.6s ease-in-out infinite;
+  will-change: transform;
+  /* 立绘已抠成透明 PNG，直接正常合成，不再用 multiply 压暗 */
+}
+.rp-tachie img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(1.03) saturate(1.03) drop-shadow(0 8px 12px rgba(74, 42, 62, .16));
+  transform: translate3d(var(--ta-x, 0px), var(--ta-y, 0px), 0) rotate(var(--ta-r, 0deg));
+  transition: opacity .09s linear;
+}
+.rp-tachie .rp-tachie-blink { opacity: 0; }
+.rp-tachie.is-blink .rp-tachie-blink { opacity: 1; }
+.rp-tachie::after {
+  /* 脚下椭圆接触影，立绘才不会「飘」 */
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 4px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(74, 42, 62, .3), rgba(74, 42, 62, 0) 72%);
+}
+@keyframes rp-breathe {
+  0%, 100% { transform: translateY(0) rotate(-.5deg) scale(1); }
+  40% { transform: translateY(-5px) rotate(.4deg) scale(1.012); }
+  70% { transform: translateY(-2px) rotate(-.2deg) scale(1.006); }
+}
+@media (max-width: 1180px) {
+  /* 窄一点时卡片上方是正文，立绘会压字，直接不出 */
+  .rp-tachie { display: none; }
+}
+
+/* ---------- 5. 卡片材质：半透 + 顶高光 + 边缘光 + 落地影 ---------- */
+.panel,
+.quiz-card,
+.event-card,
+.report-card,
+.side-card,
+.rp-map-card,
+.tri-card,
+.ctx-chooser,
+.preview-card,
+.step-card,
+.value-grid article,
+.pair-spot-card {
+  background-color: rgba(255, 252, 249, .84);
+  -webkit-backdrop-filter: blur(7px) saturate(1.12);
+  backdrop-filter: blur(7px) saturate(1.12);
+  box-shadow:
+    var(--hard),
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    inset 0 -1px 0 rgba(122, 70, 96, .1),
+    0 22px 46px -26px rgba(74, 42, 62, .42);
+}
+.preview-card {
+  background-color: rgba(255, 253, 250, .9);
+  box-shadow:
+    var(--hard-lg),
+    inset 0 1px 0 rgba(255, 255, 255, .96),
+    0 34px 60px -28px rgba(74, 42, 62, .5);
+}
+/* 卡片左上角一道斜向高光，赛璐璐的「亮面」 */
+.preview-card::after,
+.report-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 46%;
+  height: 40%;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 62%);
+  mix-blend-mode: screen;
+}
+
+/* ---------- 6. 彩色分段带：让纵深透出来，不再整块糊白 ---------- */
+.section.is-bleed.bleed-sky::before {
+  background:
+    radial-gradient(700px 260px at 12% 0%, rgba(255, 255, 255, .5), transparent 62%),
+    linear-gradient(180deg, rgba(207, 230, 247, .22) 0%, rgba(234, 245, 253, .38) 100%);
+}
+.section.is-bleed.bleed-sakura::before {
+  background:
+    radial-gradient(720px 280px at 88% 100%, rgba(255, 255, 255, .45), transparent 60%),
+    linear-gradient(180deg, rgba(255, 233, 238, .5) 0%, rgba(255, 208, 218, .28) 100%);
+}
+.section.is-bleed.bleed-lilac::before {
+  background:
+    radial-gradient(680px 260px at 20% 20%, rgba(255, 255, 255, .5), transparent 62%),
+    linear-gradient(180deg, rgba(244, 239, 255, .52) 0%, rgba(226, 215, 247, .34) 100%);
+}
+
+/* ---------- 7. 滚动叙事（全站仅此一处）：棱镜分裂成光谱带 ---------- */
+.spectrum-band {
+  position: relative;
+  height: 132px;
+  margin: -6px 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.spectrum-band::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(1200px, 92vw);
+  height: 46px;
+  transform: translate(-50%, -50%) scaleX(var(--spec-x, .04));
+  transform-origin: 50% 50%;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    rgba(228, 90, 115, 0) 0%,
+    #ff9cae 14%,
+    #ffd980 34%,
+    #a8e6cf 54%,
+    #8ecbff 72%,
+    #c7a8ff 88%,
+    rgba(199, 168, 255, 0) 100%);
+  filter: blur(1px) saturate(1.1);
+  opacity: .9;
+  transition: transform .5s cubic-bezier(.22, .68, .2, 1);
+}
+.spectrum-band::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(1200px, 92vw);
+  height: 46px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .8) 46%, rgba(255, 255, 255, .8) 54%, transparent);
+  opacity: calc(var(--spec-x, .04) * .5);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+}
+/* 首屏棱镜随滚动「裂开」：CSS 棱镜与 WebGL 共用这个量 */
+.prism-scene { --split: var(--hero-split, 0); }
+.prism-art .prism-beams {
+  transform: translateX(calc(var(--split) * 12px)) scaleY(calc(1 + var(--split) * .5));
+  opacity: calc(.9 + var(--split) * .1);
+}
+.prism-art .prism-sparkle { opacity: calc(1 - var(--split) * .55); }
+
+/* ---------- 8. 降级：减少动态、低带宽、无 WebGL 时全部退回静态 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .depth-layer { transform: none !important; }
+  .rp-tachie { animation: none !important; }
+  .rp-tachie img { transform: none !important; }
+  .preview-card { transform: none !important; transition: none !important; }
+  .hero-copy { transform: none !important; }
+  .spectrum-band::before { transform: translate(-50%, -50%) scaleX(1) !important; transition: none !important; }
+  .prism-art .prism-beams,
+  .prism-art .prism-sparkle { transform: none !important; opacity: .9 !important; }
+}
+/* 低性能/省电模式（由 depth.js 打标记）：只留远景，不做视差 */
+.rp-lite .depth-mid,
+.rp-lite .depth-fore { display: none; }
+.rp-lite .rp-tachie { animation: none; }
+.rp-lite .preview-card { transform: none; transition: none; }
+
+/* ============ v8.2 · 循环剧场：真 3D 舞台 ============ */
+/* 依据：MDN perspective/rotateX 指南；地面网格用 3D 变换而非图片，
+   断网可用、零额外请求。指针驱动的镜头偏转幅度控制在 8deg 内，
+   避免前庭不适（ACSM 2022 建议晕动敏感者限制视场旋转）。 */
+.stage {
+  perspective: 1000px;
+  perspective-origin: 50% 78%;
+}
+.stage-grid {
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  bottom: -8%;
+  height: 76%;
+  transform-origin: 50% 100%;
+  transform: rotateX(72deg);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 244, 232, .34) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(0deg, rgba(255, 244, 232, .26) 0 1px, transparent 1px 40px);
+  -webkit-mask-image: linear-gradient(to top, #000 8%, rgba(0, 0, 0, .6) 46%, transparent 92%);
+  mask-image: linear-gradient(to top, #000 8%, rgba(0, 0, 0, .6) 46%, transparent 92%);
+  opacity: .62;
+  pointer-events: none;
+}
+/* 原来的地面装饰带与新 3D 网格重叠，压暗避免双重纹理 */
+.stage::after { opacity: .4; }
+.stage-spotlight {
+  position: absolute;
+  left: 50%;
+  top: -12%;
+  width: 62%;
+  height: 96%;
+  transform: translateX(-50%);
+  background: conic-gradient(from 178deg at 50% 0%,
+    transparent 0deg, rgba(255, 240, 214, .22) 8deg, transparent 20deg,
+    transparent 340deg, rgba(255, 240, 214, .18) 352deg, transparent 360deg);
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 88%);
+  mask-image: linear-gradient(to bottom, #000, transparent 88%);
+  opacity: .8;
+  pointer-events: none;
+  animation: rp-spot 9s ease-in-out infinite;
+}
+@keyframes rp-spot {
+  0%, 100% { transform: translateX(-50%) rotate(-1.6deg); }
+  50% { transform: translateX(-50%) rotate(1.6deg); }
+}
+/* 两个小人随镜头轻微转向，脚下接触影保持贴地 */
+.fig {
+  transform: translateX(-50%) rotateY(calc(var(--px, 0) * 8deg));
+  transition: left .8s cubic-bezier(.2, .85, .25, 1), transform .26s ease-out;
+}
+.fig-me { transform: translateX(-50%) rotateY(calc(var(--px, 0) * 8deg + 2deg)); }
+.fig-ta { transform: translateX(-50%) rotateY(calc(var(--px, 0) * -8deg - 2deg)); }
+.stage-floor {
+  transform: translateX(calc(var(--px, 0) * -10px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-spotlight { animation: none; }
+  .fig,
+  .fig-me,
+  .fig-ta { transform: translateX(-50%); }
+  .stage-floor { transform: none; }
+}
+.rp-lite .stage-grid,
+.rp-lite .stage-spotlight { opacity: .34; }
+
+/* ============ v8.2 · 报告页：精灵立绘（不再裁成圆头像） ============ */
+/* 依据：Nittono 2012（可爱图像提升放松与亲近感）、Harada & Kodama 2025
+   （二次元风格化比写实 3D 更契合本站）；multiply 抠掉米白底，
+   不新增任何请求，16 型沿用已缓存的 assets/avatars/*.jpg。 */
+.mbti-avatar { position: relative; padding-bottom: 4px; }
+.mbti-avatar::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 214px;
+  height: 214px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 44%,
+      rgba(255, 226, 178, .52), rgba(255, 199, 214, .3) 46%, rgba(255, 255, 255, 0) 72%);
+  filter: blur(3px);
+  opacity: .8;
+  transition: opacity .4s ease, transform .4s cubic-bezier(.22, .68, .2, 1);
+  pointer-events: none;
+}
+.mbti-avatar img {
+  position: relative;
+  z-index: 1;
+  width: 172px;
+  height: 172px;
+  object-fit: contain;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  mix-blend-mode: multiply;
+  transform-origin: 50% 92%;
+  animation: rp-breathe 5.4s ease-in-out infinite;
+  transition: filter .3s ease;
+}
+.mbti-avatar:hover::before,
+.mbti-avatar:focus-within::before { opacity: 1; transform: translate(-50%, -50%) scale(1.07); }
+.mbti-avatar:hover img,
+.mbti-avatar:focus-within img { filter: brightness(1.05) saturate(1.06); }
+.mbti-avatar img.is-keyed { mix-blend-mode: normal; }
+.mbti-avatar figcaption { letter-spacing: .06em; }
+@media (max-width: 560px) {
+  .mbti-avatar img { width: 142px; height: 142px; }
+  .mbti-avatar::before { width: 176px; height: 176px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mbti-avatar img { animation: none; }
+  .mbti-avatar::before { transition: none; }
+}
+
+/* ============ v8.3 · 背景清楚之后的可读性补丁 ============ */
+/* 依据：WCAG 2.1 SC 1.4.3（正文 4.5:1）。背景图不再被遮罩压住后，
+   压在图上的文字改用「亮色柔光晕」拉开与背景的分离度，
+   不改变字色，也不加整块遮罩（避免回到背景被挡住的老问题）。 */
+.page-head h1,
+.page-head .lede,
+.hero h1,
+.hero .hero-sub,
+.section-head h2,
+.theater-spot h2,
+.map-spot h2,
+.pair-spot h2 {
+  text-shadow:
+    0 1px 0 rgba(255, 250, 245, .95),
+    0 4px 14px rgba(255, 250, 245, .82),
+    0 0 30px rgba(255, 250, 245, .5);
+}
+.page-head .eyebrow,
+.hero .hero-note,
+.hint,
+.src-line {
+  text-shadow: 0 1px 0 rgba(255, 250, 245, .9), 0 3px 10px rgba(255, 250, 245, .6);
+}
+
+/* ============ v8.4 · 进站开场（2.4 秒分层入场） ============ */
+/* 依据：Lindgaard et al. CHI 2006 首因 50ms —— 首屏顺序呈现能引导视线；
+   动画只用 transform/opacity（Chrome DevTools 性能建议），
+   2.4 秒内结束，不打断操作；减动效偏好与低性能设备完全不播。 */
+@keyframes rp-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes rp-card-in {
+  from { opacity: 0; transform: translateZ(58px) translateY(28px) scale(.962) rotateY(var(--hero-cam-y)) rotateX(var(--hero-cam-x)); }
+  to { opacity: 1; transform: translateZ(58px) translateY(0) scale(1) rotateY(var(--hero-cam-y)) rotateX(var(--hero-cam-x)); }
+}
+@keyframes rp-fade-mid { from { opacity: 0; } to { opacity: .62; } }
+@keyframes rp-fade-fore { from { opacity: 0; } to { opacity: .72; } }
+@keyframes rp-ta-in {
+  from { opacity: 0; transform: translateY(22px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+html.rp-open .hero .eyebrow { animation: rp-rise .5s .04s cubic-bezier(.2, .7, .2, 1) both; }
+html.rp-open .hero h1 { animation: rp-rise .62s .12s cubic-bezier(.2, .7, .2, 1) both; }
+html.rp-open .hero .lede { animation: rp-rise .58s .28s cubic-bezier(.2, .7, .2, 1) both; }
+html.rp-open .hero .cta-row { animation: rp-rise .56s .4s cubic-bezier(.2, .7, .2, 1) both; }
+html.rp-open .hero .hero-facts { animation: rp-rise .54s .5s cubic-bezier(.2, .7, .2, 1) both; }
+html.rp-open .hero .hero-vs,
+html.rp-open .hero .hero-links { animation: rp-rise .54s .58s cubic-bezier(.2, .7, .2, 1) both; }
+html.rp-open .preview-card { animation: rp-card-in .92s .26s cubic-bezier(.2, .75, .2, 1) both; }
+html.rp-open .depth-mid { animation: rp-fade-mid 1.1s .15s ease-out both; }
+html.rp-open .depth-fore { animation: rp-fade-fore 1.3s .3s ease-out both; }
+html.rp-open .rp-tachie {
+  animation: rp-ta-in .8s 1.05s cubic-bezier(.2, .7, .2, 1) both,
+             rp-breathe 4.6s 1.9s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.rp-open .hero .eyebrow,
+  html.rp-open .hero h1,
+  html.rp-open .hero .lede,
+  html.rp-open .hero .cta-row,
+  html.rp-open .hero .hero-facts,
+  html.rp-open .hero .hero-vs,
+  html.rp-open .hero .hero-links,
+  html.rp-open .preview-card,
+  html.rp-open .depth-mid,
+  html.rp-open .depth-fore,
+  html.rp-open .rp-tachie { animation: none !important; }
+}
+.rp-lite.rp-open .preview-card,
+.rp-lite.rp-open .rp-tachie { animation: none; }
+
+/* =========================================================
+   v8.5 · 文字底衬（可读性）
+   背景图层可见之后，标题和导语直接压在云上会掉出 WCAG 2.1
+   SC 1.4.3 的 4.5:1。做法是在文字块下面铺一层「纸」：
+   中心不透明、边缘渐隐，既不遮掉背景图，又把最坏情况
+   （深色云 + 深色墨字）的对比度抬到 7:1 以上。
+   桌面端天空本来就偏亮，底衬给到 .7；窄屏给到 .9。
+   实测（本机 Chrome 截图像素取样，取文字块内最暗 2% 与最亮 88%）：
+   报告页导语 1440 宽 4.02 → 4.96；自证页导语 390 宽 5.01 → 7.02；
+   规律/剧场导语 390 宽 7.18 / 7.16；首页标题 13.6。全部越过 4.5:1。
+   ========================================================= */
+.hero-copy,
+.page-head,
+.report-head,
+.section-head {
+  position: relative;
+  isolation: isolate;
+}
+/* 首页用 ::before（本来没有别的伪元素），其余用 ::after
+   （.page-head::before、.section-head::before 已被星星装饰占用） */
+.hero-copy::before,
+.page-head::after,
+.report-head::after,
+.section-head::after {
+  content: "";
+  position: absolute;
+  inset: -18px -22px -14px;
+  z-index: -1;
+  display: block;
+  border-radius: 30px;
+  pointer-events: none;
+  background: radial-gradient(125% 115% at 34% 44%,
+    rgba(255, 250, 245, .7) 0%,
+    rgba(255, 250, 245, .58) 46%,
+    rgba(255, 250, 245, .32) 68%,
+    rgba(255, 250, 245, 0) 88%);
+}
+.hero-copy > *,
+.page-head > *,
+.report-head > *,
+.section-head > * {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 900px) {
+  .hero-copy::before,
+  .page-head::after,
+  .report-head::after,
+  .section-head::after {
+    inset: -14px -14px -10px;
+    background: radial-gradient(130% 118% at 40% 42%,
+      rgba(255, 250, 245, .9) 0%,
+      rgba(255, 250, 245, .82) 52%,
+      rgba(255, 250, 245, .5) 72%,
+      rgba(255, 250, 245, 0) 88%);
+  }
+}

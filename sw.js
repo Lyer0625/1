@@ -11,7 +11,7 @@
  */
 'use strict';
 
-var CACHE = 'relationship-prism-v7';
+var CACHE = 'relationship-prism-v9';
 
 var CORE = [
   './',
@@ -51,6 +51,29 @@ var CORE = [
   'assets/promo-intro.jpg'
 ];
 
+/* v8 新增：纵深图层、立绘、标题字体、真 3D 棱镜（three.js 本地化，不请求外网） */
+var DEPTH = [
+  'js/depth.js',
+  'js/hero-gl.js',
+  'js/vendor/three.module.min.js',
+  'assets/depth-sky.jpg',
+  'assets/depth-mid.jpg',
+  'assets/depth-fore.jpg',
+  'assets/mascot-tachie.png',
+  'assets/mascot-tachie-blink.png',
+  'assets/fonts/noto-serif-sc.css'
+];
+
+/* 标题字体分片：按 unicode-range 分块，缺一片只影响那一块的字形 */
+var FONT_SHARDS = [];
+for (var wt = 0; wt < 2; wt++) {
+  for (var chunk = 0; chunk < 5; chunk++) {
+    var weight = wt ? '900' : '700';
+    var idx = chunk < 10 ? '0' + chunk : String(chunk);
+    FONT_SHARDS.push('assets/fonts/noto-serif-sc-' + weight + '-' + idx + '.woff2');
+  }
+}
+
 /* 16 型人格头像：运行时按 MBTI 码取，先探测再缓存，取不到的就跳过 */
 var AVATARS = [
   'intj', 'intp', 'entj', 'entp',
@@ -59,13 +82,17 @@ var AVATARS = [
   'isfj', 'isfp', 'esfj', 'esfp'
 ].map(function (code) { return 'assets/avatars/' + code + '.jpg'; });
 
+async function addAll(list) {
+  var cache = await caches.open(CACHE);
+  await Promise.all(list.map(function (url) {
+    return cache.add(url).catch(function () { /* 单个文件缺失不影响整体 */ });
+  }));
+}
+
 self.addEventListener('install', function (event) {
   event.waitUntil((async function () {
-    var cache = await caches.open(CACHE);
-    var list = CORE.concat(AVATARS);
-    await Promise.all(list.map(function (url) {
-      return cache.add(url).catch(function () { /* 单个文件缺失不影响整体 */ });
-    }));
+    /* 第一层：首屏必需，装完就接管 */
+    await addAll(CORE);
     await sizeReport(true).catch(function () { /* 统计失败不影响安装 */ });
     await self.skipWaiting();
   })());
@@ -76,6 +103,13 @@ self.addEventListener('activate', function (event) {
     var keys = await caches.keys();
     await Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
     await self.clients.claim();
+    notify();
+  })());
+  /* 第二层：纵深图层、字体分片、16 型精灵、three.js —— 慢慢补，不抢首屏带宽 */
+  event.waitUntil((async function () {
+    await new Promise(function (r) { setTimeout(r, 2500); });
+    await addAll(DEPTH.concat(FONT_SHARDS, AVATARS));
+    await sizeReport(true).catch(function () { /* 忽略 */ });
     notify();
   })());
 });
@@ -183,10 +217,17 @@ self.addEventListener('fetch', function (event) {
 async function fromNetworkThenCache(req) {
   var hit = (await caches.match(req, { ignoreSearch: true })) || (await caches.match(urlWithoutSearch(req.url)));
 
+  /* 探测网络时必须绕过浏览器自己的磁盘缓存：否则源站已经不可达，浏览器还是会拿
+     磁盘里那份「还没过期」的旧文档答上，Service Worker 以为网络正常，
+     离线标记就不会注入，用户看不到「现在没网」的提示。实测就是这个原因，
+     8 个页面里只有 2 个出现过横幅。改成 no-store 后每次都真问一次源站。 */
+  var probe;
+  try { probe = new Request(req, { cache: 'no-store' }); } catch (e) { probe = req; }
+
   /* 没存过这一页：只能等网络；真失败了才给「还没缓存」的说明页 */
   if (!hit) {
     try {
-      var fresh = await fetch(req);
+      var fresh = await fetch(probe);
       if (fresh && fresh.ok) {
         var copy = null;
         try { copy = fresh.clone(); } catch (e) { copy = null; }
@@ -200,7 +241,7 @@ async function fromNetworkThenCache(req) {
 
   /* 存过这一页：网络和「本地副本」赛跑，1.5 秒内网络没回来就先上本地副本 */
   var timer = null;
-  var net = fetch(req).then(function (res) {
+  var net = fetch(probe).then(function (res) {
     /* 必须在把 res 交给页面之前先 clone，否则正文被读过后 clone 会报错 */
     if (res && res.ok) {
       var copy = null;

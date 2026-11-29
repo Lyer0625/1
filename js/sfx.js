@@ -18,6 +18,19 @@
     return ctx;
   }
 
+  /* 声像：按点击位置左右偏移，最多 ±0.45，耳机下不会过宽 */
+  function route(node, pan) {
+    var c = ensureCtx();
+    if (typeof pan === 'number' && typeof c.createStereoPanner === 'function') {
+      var p = c.createStereoPanner();
+      p.pan.value = Math.max(-.45, Math.min(.45, pan));
+      node.connect(p);
+      p.connect(c.destination);
+    } else {
+      node.connect(c.destination);
+    }
+  }
+
   function tone(freq, start, dur, opts) {
     opts = opts || {};
     var c = ensureCtx();
@@ -34,7 +47,7 @@
     gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(gain);
-    gain.connect(c.destination);
+    route(gain, opts.pan);
     osc.start(t0);
     osc.stop(t0 + dur + 0.03);
   }
@@ -58,37 +71,48 @@
     gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(c.destination);
+    route(gain, pan);
     src.start();
   }
 
+  /* 触感反馈：只在支持的设备上，跟随音效开关 */
+  function buzz(pattern) {
+    if (!enabled) return;
+    if (typeof navigator.vibrate !== 'function') return;
+    try { navigator.vibrate(pattern); } catch (error) { /* 忽略 */ }
+  }
+
   var sounds = {
-    tap: function () { tone(820, 0, 0.085, { type: 'sine', vol: 0.03, to: 620 }); },
-    flip: function () { noiseBurst(0.13, 1800, 0.012); },
-    milestone: function () {
-      tone(523, 0, 0.11, { vol: 0.026 });
-      tone(659, 0.07, 0.11, { vol: 0.026 });
-      tone(784, 0.14, 0.16, { vol: 0.028 });
+    tap: function (pan) { tone(820, 0, 0.085, { type: 'sine', vol: 0.03, to: 620, pan: pan }); },
+    flip: function (pan) { noiseBurst(0.13, 1800, 0.012, pan); },
+    milestone: function (pan) {
+      tone(523, 0, 0.11, { vol: 0.026, pan: pan });
+      tone(659, 0.07, 0.11, { vol: 0.026, pan: pan });
+      tone(784, 0.14, 0.16, { vol: 0.028, pan: pan });
+      buzz([10, 40, 10]);
     },
-    reveal: function () {
-      tone(523, 0, 0.18, { vol: 0.038 });
-      tone(659, 0.09, 0.18, { vol: 0.038 });
-      tone(784, 0.18, 0.2, { vol: 0.04 });
-      tone(1047, 0.3, 0.4, { vol: 0.035 });
+    reveal: function (pan) {
+      tone(523, 0, 0.18, { vol: 0.038, pan: pan });
+      tone(659, 0.09, 0.18, { vol: 0.038, pan: pan });
+      tone(784, 0.18, 0.2, { vol: 0.04, pan: pan });
+      tone(1047, 0.3, 0.4, { vol: 0.035, pan: pan });
+      buzz([14, 50, 22]);
     },
-    save: function () {
-      noiseBurst(0.05, 3000, 0.028);
-      tone(1568, 0.035, 0.09, { vol: 0.028 });
+    save: function (pan) {
+      noiseBurst(0.05, 3000, 0.028, pan);
+      tone(1568, 0.035, 0.09, { vol: 0.028, pan: pan });
+      buzz(16);
     },
-    success: function () {
-      tone(659, 0, 0.1, { vol: 0.035 });
-      tone(988, 0.08, 0.16, { vol: 0.03 });
+    success: function (pan) {
+      tone(659, 0, 0.1, { vol: 0.035, pan: pan });
+      tone(988, 0.08, 0.16, { vol: 0.03, pan: pan });
+      buzz([12, 40, 18]);
     },
     notice: function () { tone(523, 0, 0.09, { type: 'triangle', vol: 0.02 }); }
   };
 
   var lastTap = 0;
-  function play(name) {
+  function play(name, pan) {
     if (!enabled) return;
     if (name === 'tap') {
       var now = Date.now();
@@ -96,7 +120,14 @@
       lastTap = now;
     }
     var fn = sounds[name];
-    if (fn) fn();
+    if (fn) fn(pan);
+  }
+
+  /* 点击位置 → 左右声像：屏幕左侧偏左、右侧偏右 */
+  function panOf(event) {
+    var w = window.innerWidth || 1;
+    var x = typeof event.clientX === 'number' ? event.clientX : w / 2;
+    return (x / w - .5) * 1.4;
   }
 
   /* 全局轻点音 + 选项轻震动 */
@@ -104,9 +135,9 @@
   document.addEventListener('pointerdown', function (event) {
     var el = event.target && event.target.closest ? event.target.closest(TAP_SELECTOR) : null;
     if (!el || el.id === 'sfx-toggle') return;
-    play('tap');
-    if (el.matches && el.matches('.option, .likert-btn') && typeof navigator.vibrate === 'function') {
-      try { navigator.vibrate(8); } catch (error) { /* 忽略 */ }
+    play('tap', panOf(event));
+    if (el.matches && el.matches('.option, .likert-btn')) {
+      buzz([9]);
     }
   }, true);
 
