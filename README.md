@@ -19,12 +19,23 @@ python3 -m http.server 4399
 | 文件 | 内容 |
 | --- | --- |
 | index.html | 首页 |
-| quiz.html / quiz-pro.html | 简单版 / 精研版答题 |
-| report.html | 个人报告 |
-| pattern.html | 关系规律 |
-| pair.html | 关系版图（恋人 / 家人 / 挚友） |
+| quiz.html / quiz-pro.html | 简单版（22 题）/ 精研版（58 题）答题 |
+| pattern.html | 关系规律（3–5 段片段 → 循环判定） |
+| report.html | 个人报告（三段关系版图 · 人格棱镜 · 分享卡） |
+| pair.html | 双人合盘 |
 | theater.html | 循环剧场 |
-| assurance.html | 隐私自证 |
+| evidence.html | 证据室：66 题、192 选项、229 条维度加权、30 条文献逐条摊开，统计数字由页面代码现场计算 |
+| assurance.html | 隐私自证 + 质量报告（可当场请求列表、存储清单、一键清空） |
+
+## 工具脚本（不参与站点运行）
+
+| 文件 | 用途 |
+| --- | --- |
+| `tools/offline-tests.js` | 12 项离线层检查（1 项沙箱自检 + 11 项行为断言），整段粘进站点任意页面的 Console 即可复跑，测的是本仓库 `sw.js` 本体 |
+| `tools/build-offline-demo.sh` | 构建断网演示包（复制站点 + 两个双击启动脚本 + 使用说明 + 打包） |
+| `tools/build-evidence-refs.py` | 从文献清单生成 `js/evidence-refs.js`（证据室数据） |
+| `tools/pixel-contrast.py` | 从截图按字形像素取样算局部对比度（无障碍审计的像素口径） |
+| `tools/cdp_shot.js` | 截图辅助脚本 |
 
 ## 协作约定
 

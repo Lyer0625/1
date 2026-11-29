@@ -11,7 +11,7 @@
  */
 'use strict';
 
-var CACHE = 'relationship-prism-v9';
+var CACHE = 'relationship-prism-v11';
 
 var CORE = [
   './',
@@ -23,6 +23,7 @@ var CORE = [
   'pair.html',
   'theater.html',
   'assurance.html',
+  'evidence.html',
   'css/style.css',
   'css/anime-theme.css',
   'js/app.js',
@@ -40,6 +41,8 @@ var CORE = [
   'js/pair.js',
   'js/theater.js',
   'js/assurance.js',
+  'js/evidence.js',
+  'js/evidence-refs.js',
   'assets/favicon.svg',
   'assets/bg-hero.jpg',
   'assets/bg-quiz.jpg',
@@ -220,7 +223,7 @@ async function fromNetworkThenCache(req) {
   /* 探测网络时必须绕过浏览器自己的磁盘缓存：否则源站已经不可达，浏览器还是会拿
      磁盘里那份「还没过期」的旧文档答上，Service Worker 以为网络正常，
      离线标记就不会注入，用户看不到「现在没网」的提示。实测就是这个原因，
-     8 个页面里只有 2 个出现过横幅。改成 no-store 后每次都真问一次源站。 */
+     当时（站点 8 个页面）只有 2 个页面出现过横幅。改成 no-store 后每次都真问一次源站。 */
   var probe;
   try { probe = new Request(req, { cache: 'no-store' }); } catch (e) { probe = req; }
 

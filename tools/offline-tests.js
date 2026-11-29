@@ -1,8 +1,8 @@
-/* 关系棱镜 · Service Worker 离线层断言集（11 项）
+/* 关系棱镜 · Service Worker 离线层断言集（1 项沙箱自检 + 11 项行为断言 = 12 项）
  *
  * 这不是 CI，是任何一台机器 30 秒能复跑的手工验证：
  *   打开站点任意页面（在线状态）→ F12 → Console → 整体粘贴本文件 → 回车。
- *   最后一行会打印 RP-OFFLINE n/11 通过，并给出一张明细表。
+ *   最后一行会打印 RP-OFFLINE n/12 通过，并给出一张明细表。
  *
  * 做法：把线上那份 sw.js 的源码读进来，放进一个同源隐藏 iframe 的全局里 eval，
  * 用假的 caches / fetch / Request / clients 顶掉浏览器 API，再按真实事件顺序

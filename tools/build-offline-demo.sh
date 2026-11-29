@@ -44,6 +44,10 @@ start "" "http://127.0.0.1:$PORT/index.html"
 python -m http.server $PORT
 EOF
 
+SITE_COUNT="$(find "$OUT/prism-site" -type f ! -name '.DS_Store' | wc -l | tr -d ' ')"
+SITE_BYTES="$(find "$OUT/prism-site" -type f ! -name '.DS_Store' -exec stat -f%z {} + | awk '{s+=$1} END {print s}')"
+SITE_MB="$(awk -v b="$SITE_BYTES" 'BEGIN { printf "%.2f", b/1000000 }')"
+
 # ---------- 使用说明 ----------
 cat > "$OUT/README-offline.txt" <<EOF
 关系棱镜 Relationship Prism · 断网演示包
@@ -64,7 +68,7 @@ cat > "$OUT/README-offline.txt" <<EOF
 
 方式 B：最快（不想开服务器）
   直接双击prism-site/index.html。
-  全部功能都能用：66 题测试、精研版、规律分析、关系版图、双人合盘、循环剧场。
+  全部功能都能用：66 题测试、精研版、规律分析、关系版图、双人合盘、循环剧场、隐私自证、证据室。
   差别只有两点：
     1) 首屏棱镜用 2D 版画版本（3D 需要额外加载一个本地模块，浏览器不允许
        从 file:// 直接加载它，代码里已做降级，不会报错）；
@@ -81,7 +85,8 @@ cat > "$OUT/README-offline.txt" <<EOF
   想恢复出厂状态：浏览器控制台执行 localStorage.clear() 后刷新。
 
 【校验包内文件是否被改动】
-  站点共 73 个文件；本包里另有 3 个演示用的辅助文件（两个启动脚本 + 这份说明）。
+  站点共 $SITE_COUNT 个文件、约 $SITE_MB MB（这个数字由构建脚本现场数出来，不是手写的）；
+  本包里另有 3 个演示用的辅助文件（两个启动脚本 + 这份说明）。
 EOF
 
 # ---------- 打包 ----------
