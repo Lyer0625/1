@@ -1592,6 +1592,8 @@
     window.copyText(shareText(), '已复制分享文案');
   });
 
+  window.RP_REPORT = { personality: personality, pattern: pattern, isDemo: isDemo };
+
   if (location.hash === '#pair' && personality) {
     requestAnimationFrame(function () {
       pairPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -11,7 +11,7 @@
  */
 'use strict';
 
-var CACHE = 'relationship-prism-v6';
+var CACHE = 'relationship-prism-v7';
 
 var CORE = [
   './',
@@ -36,6 +36,7 @@ var CORE = [
   'js/quiz-pro.js',
   'js/pattern-page.js',
   'js/report.js',
+  'js/ai-coach.js',
   'js/pair.js',
   'js/theater.js',
   'js/assurance.js',

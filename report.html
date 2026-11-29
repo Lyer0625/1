@@ -78,7 +78,8 @@
           <a href="#compare-section" data-toc="compare-section"><i>04</i>两版对照</a>
           <a href="#pair-panel" data-toc="pair-panel"><i>05</i>双人合盘</a>
           <a href="#pattern-section" data-toc="pattern-section"><i>06</i>关系规律</a>
-          <a href="#share-panel" data-toc="share-panel"><i>07</i>分享卡</a>
+          <a href="#ai-panel" data-toc="ai-panel"><i>07</i>AI 解读</a>
+          <a href="#share-panel" data-toc="share-panel"><i>08</i>分享卡</a>
         </nav>
         <div class="report-main">
       <section id="map-section" class="panel report-card hidden" aria-labelledby="map-title">
@@ -269,6 +270,56 @@
         </div>
       </section>
 
+      <section id="ai-panel" class="panel report-card hidden" aria-labelledby="ai-title">
+        <div class="report-tagrow">
+          <p class="eyebrow">AI 解读 · 可选</p>
+          <span class="tone tone-neutral" id="ai-mode">可选 · 自带 Key</span>
+        </div>
+        <h2 id="ai-title">让 AI 把这份报告讲成人话</h2>
+        <p class="summary">算分仍然全部在这台设备的浏览器里完成。AI 只做一件事：把已经算好的结果翻译成一段更贴着你的话，再给三条今晚就能做的小行动。不配置也能用整站，断网照样能用。</p>
+        <p class="note ai-privacy">隐私边界：只发送计算结果（画像名、四个维度、循环名、MBTI 倾向），不发送你填写的任何片段原文。Key 只保存在这台设备的浏览器里，点一下就能清除。</p>
+        <div class="ai-actions">
+          <button class="btn btn-primary" id="ai-generate" type="button">生成 AI 解读</button>
+          <button class="btn btn-ghost btn-sm" id="ai-config-toggle" type="button">配置 AI</button>
+          <button class="btn btn-ghost btn-sm" id="ai-sample-toggle" type="button">先看示例输出</button>
+        </div>
+        <form id="ai-config" class="ai-config hidden" autocomplete="off">
+          <div class="ai-field">
+            <label for="ai-base">Base URL（OpenAI 兼容接口地址）</label>
+            <input id="ai-base" type="url" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" spellcheck="false">
+            <small>推荐阿里云百炼的 compatible-mode（新用户有免费额度）；DeepSeek 填 https://api.deepseek.com/v1，OpenAI 填 https://api.openai.com/v1。</small>
+          </div>
+          <div class="ai-field">
+            <label for="ai-model">模型名</label>
+            <input id="ai-model" type="text" placeholder="qwen-plus" spellcheck="false">
+            <small>例如 qwen-plus、deepseek-chat、gpt-4o-mini。</small>
+          </div>
+          <div class="ai-field">
+            <label for="ai-key">API Key</label>
+            <input id="ai-key" type="password" placeholder="只存本机，不会写进任何服务器" spellcheck="false">
+            <small>Key 保存在本机 localStorage（键名 rp-ai-cfg），只在生成时直接发给你填的那个 AI 服务；本站没有后端，也看不到你的 Key。</small>
+          </div>
+          <div class="ai-config-actions">
+            <button class="btn btn-primary btn-sm" id="ai-save" type="button">保存在本机</button>
+            <button class="btn btn-ghost btn-sm" id="ai-clear-cfg" type="button">清除本机 Key</button>
+          </div>
+        </form>
+        <p id="ai-status" class="ai-status hidden" role="status"></p>
+        <div id="ai-output" class="ai-output hidden" aria-live="polite"></div>
+        <p id="ai-output-meta" class="note ai-output-meta hidden"></p>
+        <div id="ai-sample" class="ai-output ai-sample hidden">
+          <strong>示例输出（由 AI 生成，用来预览效果；真实的解读会由你配置的模型根据你的结果生成）</strong>
+          <br><br>
+          你在这段关系里最在意的不是输赢，而是「别被丢下」。对方一退，你的追问就会更用力——这不是你难相处，而是你的安全感在用最直接的方式呼救。而你愿意来测这份报告，说明你其实一直想把这段关系往好处带。
+          <br><br>
+          1. 今晚先不聊事件，只说一句「我最近有点不安，想被抱一下」。<br>
+          2. 约一个固定的暂停暗号，比如「我需要十分钟」，到点必须回来。<br>
+          3. 挑一件对方做得好的小事，具体说出来，让修复也有正反馈。
+          <br><br>
+          循环不是判决书，它只是你们反复走的那条路。换一步走，路就变了。
+        </div>
+      </section>
+
       <section id="share-panel" class="panel share-panel report-card hidden" aria-labelledby="share-title">
         <div class="share-preview">
           <canvas id="share-canvas" width="1080" height="1440" role="img" aria-label="关系棱镜分享卡预览"></canvas>
@@ -309,6 +360,7 @@
   <script src="js/contexts.js" defer></script>
   <script src="js/anime.js" defer></script>
   <script src="js/report.js" defer></script>
+  <script src="js/ai-coach.js" defer></script>
   <script src="js/sfx.js" defer></script>
   <script src="js/net.js" defer></script>
 <script data-qoder-watermark="v1" data-url="https://qoder.cn">(() => {
