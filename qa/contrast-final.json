@@ -1,0 +1,93 @@
+{
+  "at": "2026-11-30T03:40+08:00",
+  "task": "#56 验证收敛层 + #57 数字同步（同一次复扫收尾）",
+  "scope": "rough-site（本地 python3 -m http.server 8765），9 个页面，视口 585x694 dpr2（内置浏览器）与 1440x900（解析式扫描）",
+  "offline_assertions": {
+    "runner": "tools/offline-suite-run.js → tools/offline-tests.js",
+    "result": "12/12 PASS",
+    "detail": "沙箱自检 + T1…T11；改缓存名后 T10 = 删除 relationship-prism-v8/v7、保留 relationship-prism-v13"
+  },
+  "true_source_offline": {
+    "runner": "tools/offline-live.js（冷 profile，真杀源站，不用 CDP 限速）",
+    "result": "9/9 PASS",
+    "warmup": { "controller": true, "cache": "relationship-prism-v13", "entries": 74 },
+    "per_page": "每页均 data-rp-offline=offline、真实 h1、正文 392–20098 字、离线提示条文案到位"
+  },
+  "contrast_analytic": {
+    "runner": "tools/a11y-scan.js + tools/a11y-measure.js → qa/a11y-scan.json",
+    "viewport": "1440x900",
+    "method_fix": [
+      "伪元素夜色带（.section.is-bleed.bleed-night::before）计入背景栈，消除 1.0 假告警",
+      "effective opacity + 入场态钉住（.reveal 的 is-in/opacity 固定为终态），首页文字节点 54 → 109、入场 15/15",
+      "background-image 按顶层逗号切层，逐层按 alpha 合成；不再把装饰柔光的第一个色标当成整块底色",
+      "两档口径：got = 渐变最不利一档，typ = 常规一档；typ 达标而 got 不达标记 worstOnly",
+      "量测时注入 transition/animation:none 并把 .stat 钉在终态 —— 之前抓到的是入场动画中途的瞬时 alpha，首页数据条被误判成一串 2.0:1 的「渐隐配色」（这一改让严格档 27→17、常规档 15→9）"
+    ],
+    "totals": {
+      "textNodes": 1504, "solidNodes": 978, "layeredNodes": 526,
+      "worst": 17, "typical": 9,
+      "typicalByPage": { "index.html": 5, "quiz.html": 1, "quiz-pro.html": 1, "pattern.html": 0, "report.html": 0, "pair.html": 0, "theater.html": 2, "assurance.html": 0, "evidence.html": 0 },
+      "minSolid": "2.85 @ p.tss-caption 12.5px（index）", "minTyp": "2.63 @ button.btn 16px（quiz 置灰的上一题）"
+    }
+  },
+  "contrast_pixel": {
+    "runner": "tools/pixel-contrast.py（截图像素取样；截图来自内置浏览器真实渲染，非 headless）",
+    "why": "解析式在「半透明浅底压在夜色带上」这类组合会同时漏算和过算；headless 对 preserve-3d/视差层是软件光栅，笔画糊掉会低估",
+    "before": [
+      { "sel": "p.eyebrow (index 深色剧场带标签)", "color": "#e2d7f7", "median": 4.12, "p5": 3.92, "pass": false },
+      { "sel": ".qa-toc a.is-active i (自证页目录序号)", "color": "#c7425e", "median": 3.48, "p5": 3.48, "pass": false },
+      { "sel": "p.loop-badge (剧场默认循环徽章)", "color": "#fff8f2", "median": 4.35, "p5": 3.55, "pass": false },
+      { "sel": ".theater-spot-copy p", "median": 8.22, "pass": true, "note": "解析式报 4.01，实测达标 → 假告警" },
+      { "sel": "p.theater-spot-note", "median": 5.55, "pass": true, "note": "解析式报 2.89 → 假告警" },
+      { "sel": "span.tss-gap", "median": 5.84, "pass": true },
+      { "sel": "p.tss-caption", "median": 5.46, "pass": true },
+      { "sel": "a.btn 先做规律分析", "median": 9.29, "pass": true },
+      { "sel": "span.stage-tag 你/TA", "median": 8.6, "pass": true },
+      { "sel": "b 50", "median": 8.51, "pass": true }
+    ],
+    "after": [
+      { "sel": "p.eyebrow", "fix": "color #f6efff + 底改 rgba(36,26,48,.34)", "median": 8.91, "p5": 6.63, "pass": true },
+      { "sel": ".qa-toc a.is-active i", "fix": "--coral-deep → --rose-ink(#a83450)，同底色解析值 4.67", "median": 4.65, "p5": 4.65, "pass": true },
+      { "sel": "p.loop-badge", "fix": "默认态底色 rgba(255,253,251,.12) → rgba(36,26,48,.45)", "median": 7.14, "p5": 4.94, "pass": true }
+    ],
+    "final_v13_recheck": [
+      { "sel": "index p.theater-spot-copy p 15px α.86", "analytic_typ": 4.14, "median": 8.22, "p5": 6.36, "min": 4.29, "shot": "qa/px-index-a.png" },
+      { "sel": "index p.theater-spot-note 13px α.62", "analytic_typ": 2.96, "median": 5.6, "p5": 4.57, "min": 3.9, "shot": "qa/px-index-a.png" },
+      { "sel": "index a.btn 先做规律分析 16/700", "analytic_typ": 4.22, "median": 9.76, "p5": 7.83, "min": 4.81, "shot": "qa/px-index-a.png" },
+      { "sel": "index span.tss-gap 13px", "analytic_typ": 3.55, "median": 5.84, "p5": 5.67, "min": 3.83, "shot": "qa/px-index-b2.png" },
+      { "sel": "index p.tss-caption 12.5px α.7", "analytic_typ": 2.85, "median": 6.5, "p5": 5.93, "min": 4.02, "shot": "qa/px-index-b2.png" },
+      { "sel": "theater span.stage-tag 你 / TA 12.5px α.82", "analytic_typ": 3.94, "median": 8.6, "p5": 8.57, "min": 4.48, "shot": "qa/px-theater.png" },
+      { "sel": "index p.lede 四套维度不变 17px（#6f5f72 实为深字浅底）", "analytic_typ": 5.53, "median": 5.23, "p5": 4.87, "min": 3.69, "shot": "qa/px-lede2.png" }
+    ],
+    "headless_caveat": "tools/pixel-scan.js 用无头 Chrome 取样，首屏弹层没关掉时会把弹层底下的正文一起截进去：首页 p.lede / p.tri-note 因此报 1.5–1.85:1，真实浏览器重测是 5.2:1。像素口径的最终读数一律以内置浏览器截图为准。",
+    "fix_location": "css/anime-theme.css 末尾可读性补丁层 G"
+  },
+  "not_fixed_with_reason": [
+    { "item": "quiz.html / quiz-pro.html button.btn「上一题」2.63:1", "reason": "该按钮 disabled=true + opacity .45；WCAG 2.1 SC 1.4.3 明确豁免 inactive/disabled 控件（无头取样同一元素读到 13.5:1，是禁用样式没生效时的值）" },
+    { "item": "button ♪ 音效开关（index 1.28 系弹层遮挡假值，其余 3 页 4.24–4.40）", "reason": "控件有 aria-label「关闭交互音效」，属界面图标：适用 SC 1.4.11 非文本对比度 3:1，达标；1.4.3 的 4.5:1 是文字口径。这条已写进自证页 03 节，避免被当成漏网" },
+    { "item": "index p.lede 4.14 / p.tri-note 4.35 / a.btn 4.40（严格档）", "reason": "worstOnly：渐变最亮角那一档偏弱，常规档 5.2 / 5.15 / 4.56 达标；像素复测 5.23 / 达标" }
+  ],
+  "visual_regression": {
+    "method": "内置浏览器逐页导航",
+    "result": "9/9 页面 h1 文案正确、documentElement 无横向溢出（overflowX=0）、console error 0 条、无真实破图",
+    "images": "index 5 张、report 3 张全部 naturalWidth>0；report 那张 dataURI 为分享卡生成图（480px）",
+    "wide_nodes": "仅 .depth-layer（fixed 视差层，设计如此），未产生横向滚动条"
+  },
+  "asset_fix": {
+    "file": "js/depth.js:147",
+    "change": "眨眼帧 blink.loading 'lazy' → 'eager'",
+    "evidence": "改前该图停在 complete:false / naturalWidth:0（祖先 opacity 0 且不在视口，Chrome 不发请求，第一次眨眼会慢一帧）；冷 profile 复测 loading=eager、naturalWidth=373",
+    "cost": "该文件本就在 sw.js 预缓存清单第 66 行，提前取不增加额外流量"
+  },
+  "numbers_synced": {
+    "site": "rough-site/assurance.html：03 节口径说明、逐页表、体积条（76 文件 / 5.70 MB / HTML 631 KB / CSS 233 KB）、09 节「没做到的部分」两条",
+    "pitch": "pitch/答辩60问.md（体积、对比度两口径 1504/978/526、真实未达标 0）",
+    "deck": "pitch/关系棱镜-路演.pptx 第 10 页 73 项 / 5.69 MB → 5.70 MB（73 项 = CORE 38 + DEPTH 9 + 字体 10 + 精灵 16，与 sw.js 一致，未改）",
+    "packages": "offline-demo/prism-site 与 relationship-prism-offline.zip 由 tools/build-offline-demo.sh 重建（76 文件、sw v13、zip 4394227 字节）"
+  },
+  "open_for_next": [
+    "内置浏览器面板的 HTTP 缓存不认 navigate_page 的 ignoreCache，验证 CSS/JS 改动要看冷 profile 或加查询串",
+    "无头像素扫描（pixel-scan.js）只能当指示性读数，最终结论以内置浏览器截图为准",
+    "未发布：本轮改动只在本地与源码仓库，线上仍是发布时那份（用户明确要求不发布）"
+  ]
+}

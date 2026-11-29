@@ -5411,3 +5411,187 @@ html.rp-open .rp-tachie {
    在本主题里已被更深的字色覆盖，实测无残留（见隐私自证页第 03 节「无障碍与键盘」的对比度口径）。 */
 .step-card a { color: var(--coral-deep); }
 .axis-side.is-strong b { color: var(--coral-deep); }
+
+/* ==========================================================
+   设计收敛层 · 2026-11-30 自省后追加（对应 sw.js 的 CACHE v12）
+
+   依据是 tools/design-audit.js 对 9 个页面 × 390/1440 两个视口的量测：
+     · 96 条字号规则低于 12.5px，其中 8 条专门在 ≤720px 把字缩到 9–10.5px
+       —— 也就是说手机上的字比桌面更小，这是我自己写出来的规则；
+     · 161 个可点击控件的命中区短边不足 44px，其中 43 个（桌面）不足 24px，
+       低于 WCAG 2.5.8 的最低线；证据室的文献链接只有 18px 高；
+     · 证据室有 331 个文本节点是 11.6px，而那正是「逐条核对题目」的一页。
+   原则：只收敛刻度，不动配色、不动插画、不动版式骨架；窄屏从此不再缩小字号。
+   ========================================================== */
+
+:root {
+  /* 字号刻度：全站可见文字的下限是 12px */
+  --fs-micro: 12px;    /* 徽标、贴纸、序号、图形内刻度 */
+  --fs-label: 13px;    /* 导航、标签、说明性小字 */
+  --fs-read: 13.5px;   /* 需要读完整句子的地方 */
+  /* 8pt 间距刻度 */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+  /* 触摸命中区（Apple HIG 44pt；桌面同样受益，因为顶栏与芯片更透气） */
+  --hit: 44px;
+}
+
+/* A. 字号下限：把 9 / 9.5 / 10 / 10.5 / 11 / 11.5 / 11.8px 的标签与刻度统一抬到 12px。
+      本层写在文件末尾，同等特异性下覆盖前面所有规则，包括窄屏里那些缩小字号的 @media。 */
+.brand small,
+.eyebrow,
+.ctx-badge,
+.event-state,
+.evidence-badge,
+.evidence-arrow,
+.hero-facts span,
+.intro-points li::before,
+.likert-caption,
+.likert-text,
+.loop-node-step,
+.loop-node-tag,
+.loop-node-label,
+.loop-ring-core-label,
+.panel-sticker,
+.part-tag,
+.quiz-rail .part-tag,
+.perspective-avatar,
+.pp-dot,
+.pp-face-index,
+.pp-face-label,
+.pp-face-blurb,
+.pp-kicker,
+.preview-loop-label,
+.preview-tag,
+.prism-dim,
+.pro-badge::before,
+.qa-toc a i,
+.report-toc a i,
+.report-toc i,
+.report-toc-title,
+.scroll-cue,
+.step-no,
+.tone,
+.trace-acts,
+.pair-dim-tag,
+.pair-pills .pill,
+.axis-band,
+.cmp-band,
+.cmp-mark,
+.replay-title::before,
+.replay-chooser-label,
+.replay-cancel,
+.replay-reset,
+.evidence-chip { font-size: var(--fs-micro); }
+
+/* B. 需要读的小字抬到 13px：导航、提示气泡、说明行、版图小注 */
+.nav a,
+#quiz-hint,
+.quiz-mascot-bubble,
+.mascot-note p,
+.replay-sub,
+.replay-option small,
+.perspective-card .perspective-q,
+.pro-method-body li,
+.pro-meta,
+.intro-foot,
+.evidence-foot,
+.pair-role,
+.rp-map-when,
+.rp-map-insight small,
+.cmp-src,
+.loop-node-edit,
+.demo-banner a,
+.pattern-actions .note { font-size: var(--fs-label); }
+
+/* C. 证据室：这一页的存在理由就是「读得完、对得上」，所以整体再大一档 */
+.ev-q-text { font-size: 15.5px; line-height: 1.75; }
+.ev-opt { font-size: var(--fs-read); }
+.ev-add,
+.ev-ref-status,
+.ev-stat span,
+.ev-meta { font-size: var(--fs-label); }
+.qa-toc a,
+.qa-list code,
+.qa-table code { font-size: var(--fs-label); }
+
+/* D. 命中区：独立控件一律 44px；段落里的内联链接用 padding + 负 margin 扩到约 32px，
+      同时把行距放开，避免相邻链接的可点区域互相压到。 */
+.nav a,
+.hero-demo,
+.quiz-switch a,
+.qa-toc a,
+.rp-map-cta,
+.chip-row .chip,
+a.src-line,
+.step-card a,
+.scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+}
+/* 顶栏链接原本只有 34px 宽，纵向撑高后横向仍窄：补内边距到 44px 以上 */
+.nav a { padding-inline: var(--sp-3); }
+#sfx-toggle,
+#intro-close { min-width: var(--hit); min-height: var(--hit); }
+.field input,
+.field select,
+.field textarea { min-height: var(--hit); }
+/* 句子中间的内联链接不能改成块级（会把行距撑破），这里用 padding + 负 margin 把可点区域
+   扩到 38px 左右，行高同时放开。WCAG 2.5.8 对「嵌在句子里的链接」有 Inline 例外，
+   我们的口径是：独立控件 44px，句内链接 ≥24px 且不挤压邻行。 */
+.note,
+.qa-note,
+.ev-ref-body { line-height: 2.1; }
+.note a,
+.footer-links a,
+.qa-note a,
+.ev-ref-body a {
+  padding: 9px 7px;
+  margin: -9px -7px;
+  border-radius: 8px;
+}
+
+/* E. 自证页与证据室的表在窄屏不再逼用户横向滚动（原来 .qa-table 强制 min-width 620px + nowrap） */
+@media (max-width: 640px) {
+  .qa-table { min-width: 0; font-size: 12.5px; }
+  .qa-table th,
+  .qa-table td { white-space: normal; }
+}
+
+/* F. 间距向 8pt 刻度对齐（先收最密的几处列表与卡片内距，不动版式骨架） */
+.ev-qs { gap: var(--sp-3); }
+.ev-opts,
+.ev-refs,
+.chip-row,
+.hero-links { gap: var(--sp-2); }
+.qa-table-wrap { margin: var(--sp-4) 0 var(--sp-3); }
+
+/* G. 两处「截图像素实测」不达标的文字对比度（WCAG 2.1 AA 1.4.3，小字 4.5:1）。
+   这一层的依据不是解析式估算 —— 解析式在夜色带上会同时出现漏算和过算，
+   所以数字来自内置浏览器真实渲染截图逐像素取样（tools/pixel-contrast.py）：
+
+   1) 首页深色剧场带上的 .eyebrow.is-light 标签：文字 #e2d7f7 压在
+      「rgba(226,215,247,.14) 半透明浅紫底 + 夜色带」上，实测中位只有 4.11:1
+      （p5 3.92），因为那层浅底把局部底色抬亮到亮度 ≈0.136。
+      改成「深色药丸底 + 更亮的一档字」：浅底换成 rgba(36,26,48,.34) 压暗，
+      字色抬到 #f6efff。视觉上仍然是同一颗描边胶囊，不新增元素。
+   2) 自证页右侧目录当前项的序号 <i>：#c7425e(--coral-deep) 压在
+      #ffd0da(--sakura) 选中态药丸上，解析式与直觉一致 = 3.50:1。
+      换成本文件已有的 --rose-ink(#a83450)，同一底色上实测 4.67:1 ——
+      和 3700 行「标签文字用 rose-ink」那条修正是同一个口径。 */
+.theater-spot .eyebrow.is-light {
+  color: #f6efff;
+  border-color: rgba(246, 239, 255, .62);
+  background: rgba(36, 26, 48, .34);
+}
+.qa-toc a.is-active i { color: var(--rose-ink); }
+
+/* 3) 剧场舞台的默认循环徽章：#fff8f2 字压在 rgba(255,253,251,.12) 半透明浅底上，
+      和 eyebrow 是同一个失效模式（浅底把夜色带局部抬亮），实测中位 4.35:1、p5 3.55。
+      默认态改成深色药丸底；四个 data-band 变体本来就是「浅底 + 深字」，不动。 */
+.loop-badge {
+  background: rgba(36, 26, 48, .45);
+  border-color: rgba(255, 248, 242, .62);
+}
+

@@ -149,7 +149,11 @@
     blink.className = 'rp-tachie-blink';
     blink.width = 373;
     blink.height = 560;
-    blink.loading = 'lazy';
+    /* eager：这一张是「闭眼帧」，只在眨眼那 90ms 被换上来。写成 lazy 时 Chrome
+       会因为它的祖先还没进过视口/被盖住而根本不发请求，第一次眨眼就慢一帧
+       （实测 document.images 里它一直停在 complete:false / naturalWidth:0）。
+       它本来就在 sw.js 的预缓存清单里，提前取不增加任何额外流量。 */
+    blink.loading = 'eager';
     blink.decoding = 'async';
     wrap.appendChild(open);
     wrap.appendChild(blink);

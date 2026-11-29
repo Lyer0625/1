@@ -11,7 +11,9 @@
  */
 'use strict';
 
-var CACHE = 'relationship-prism-v11';
+/* v13：css/anime-theme.css 末尾新增可读性补丁层 G（三处截图像素实测不达标改色）、
+   js/depth.js 眨眼帧改 eager 预取 —— 静态资源内容变了，必须换缓存名才能让老用户拿到新样式。 */
+var CACHE = 'relationship-prism-v13';
 
 var CORE = [
   './',

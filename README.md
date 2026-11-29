@@ -35,7 +35,15 @@ python3 -m http.server 4399
 | `tools/build-offline-demo.sh` | 构建断网演示包（复制站点 + 两个双击启动脚本 + 使用说明 + 打包） |
 | `tools/build-evidence-refs.py` | 从文献清单生成 `js/evidence-refs.js`（证据室数据） |
 | `tools/pixel-contrast.py` | 从截图按字形像素取样算局部对比度（无障碍审计的像素口径） |
+| `tools/a11y-scan.js` | 解析式无障碍/对比度复扫：起无头 Chrome 跑遍 9 页，量控件可访问名、文字节点、WCAG AA 比值，输出 `qa/a11y-scan.json` |
+| `tools/a11y-measure.js` | 上面那套页面内量测函数（按 CSS 绘制顺序合成背景栈、区分最不利角与常规档） |
+| `tools/pixel-scan.js` | 像素口径批量取样：把 `qa/a11y-scan.json` 里解析式判不了的叠图节点逐个截图取样，输出 `qa/pixel-scan.json` |
+| `tools/offline-live.js` | 真杀源站的断源回归（冷 profile，逐页确认离线标记与正文渲染） |
+| `tools/offline-suite-run.js` | 用 CDP 把 `offline-tests.js` 注进真页面跑，输出 `qa/offline-runner.json` |
+| `tools/design-audit.js` / `tools/cdp_eval.js` | 版式与运行时抽查（横向溢出、字体/图片是否真的生效） |
 | `tools/cdp_shot.js` | 截图辅助脚本 |
+
+`qa/` 放这些脚本的输出 JSON，是自证页里那些数字的原始读数。注意：无头浏览器的截图在首屏弹层未关闭时会把弹层底下的正文一起截进去（量出 1.5–1.8:1 这种假值），`preserve-3d`／视差层的软件光栅也会糊掉笔画——**像素口径的结论要在真实浏览器里复核**，无头读数只作指示。
 
 ## 协作约定
 
