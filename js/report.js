@@ -891,6 +891,59 @@
     el.hidden = !label;
   }
 
+  /* 跨段对比：点亮 2 段以上才说话，且只引用已有的四维类型结果，不重新计分、不给分数比较。
+     依据是依恋的对象特异性（La Guardia et al., 2000, JPSP 79(3):367–384）。 */
+  function pickDim(p, key) {
+    var found = null;
+    (p.dimensions || []).forEach(function (d) { if (d && d.key === key) found = d; });
+    return found;
+  }
+
+  function renderMapInsight(pMap, order) {
+    var el = document.getElementById('rp-map-insight');
+    if (!el) return;
+    var rows = [];
+    order.forEach(function (key) {
+      var p = pMap && pMap[key];
+      if (!p || !p.dimensions) return;
+      var att = pickDim(p, 'attachment');
+      if (!att || !att.type) return;
+      rows.push({
+        label: p.contextLabel || key,
+        type: att.type,
+        typeLabel: att.typeLabel || att.type,
+        conflict: (pickDim(p, 'conflict') || {}).type || ''
+      });
+    });
+
+    if (rows.length < 2) {
+      el.hidden = true;
+      el.textContent = '';
+      return;
+    }
+
+    var named = rows.map(function (r) { return '对' + r.label + '是' + r.typeLabel; }).join('、');
+    var sameAtt = rows.every(function (r) { return r.type === rows[0].type; });
+    var head = '<b>' + named + '</b>。';
+    var body;
+
+    if (sameAtt) {
+      var sameConflict = rows.every(function (r) { return r.conflict && r.conflict === rows[0].conflict; });
+      body = sameConflict
+        ? '连遇到分歧时的第一反应都一样——这不太像「遇上了某个人」，更像你带着走的默认设置。要改的是设置，不是换人。'
+        : '但吵起来的做法并不一样：换一个对象，你会换一招。所以「我就是这样的人」这句话，只有一半是真的。';
+    } else {
+      var gap = [];
+      rows.forEach(function (r) { if (r.type !== rows[0].type) gap.push('对' + r.label + '换成' + r.typeLabel); });
+      body = '同一个人，在不同关系里就是不同的安全感——依恋研究本来就区分「对谁」依恋，而不是给你贴一个总标签。' +
+        '所以别把其中某一格当成「真正的你」，' + gap[0] + '的那一格也是你。';
+    }
+
+    el.innerHTML = head + body +
+      '<small>这句对比只用你已经测出的四维度类型，没有新的打分，也不预测任何关系结局。</small>';
+    el.hidden = false;
+  }
+
   function renderMap(pMap, qMap) {
     var grid = document.getElementById('rp-map-grid');
     var section = document.getElementById('map-section');
@@ -980,6 +1033,7 @@
         : '你已经点亮 ' + lit + ' / ' + order.length + ' 段关系。' + (lit < order.length ? '剩下 ' + (order.length - lit) + ' 格空着——很多人测完恋人再测家人，会看见一个完全没预料到的自己。' : '三格都点亮了，可以把三份画像放在一起看：哪个你是常态，哪个只是被那一段关系逼出来的。')) +
         ' 三份结果分别存在这台设备的浏览器里，不会互相上传，也不会离开本机。';
     }
+    renderMapInsight(pMap, order);
     section.classList.remove('hidden');
   }
 

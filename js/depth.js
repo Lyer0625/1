@@ -202,6 +202,9 @@
 
     function load() {
       if (window.RP_GL_LOADED) return;
+      /* 直接双击打开（file://）时 ES module 会被本地文件策略拦住，
+         这里先跳过，首屏继续用 2D 版画棱镜，不影响任何功能。 */
+      if (location.protocol === 'file:') return;
       window.RP_GL_LOADED = true;
       import('./hero-gl.js').then(function (mod) {
         if (mod && typeof mod.mountHeroPrism === 'function') mod.mountHeroPrism(scene);
