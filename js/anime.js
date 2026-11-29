@@ -193,6 +193,7 @@
 
     scene.addEventListener('pointermove', function (event) {
       if (window.innerWidth < 721) return;
+      if (scene.classList.contains('is-dragging')) return;
       var rect = scene.getBoundingClientRect();
       var x = (event.clientX - rect.left) / rect.width - .5;
       var y = (event.clientY - rect.top) / rect.height - .5;
@@ -210,6 +211,72 @@
       ty = 0;
       queue();
     });
+  }
+
+  /* ---------- 首屏真 3D 棱镜：拖拽旋转 / 松手惯性 ---------- */
+  function setupPrism3D() {
+    var scene = document.querySelector('.prism-scene');
+    var anchor = document.querySelector('.p3d-anchor');
+    if (!scene || !anchor) return;
+
+    var dragRY = 0;
+    var dragRX = 0;
+    var dragging = false;
+    var lastX = 0;
+    var lastY = 0;
+    var velocity = 0;
+    var frame = null;
+
+    function apply() {
+      frame = null;
+      anchor.style.setProperty('--p3d-drag-ry', dragRY.toFixed(2) + 'deg');
+      anchor.style.setProperty('--p3d-drag-rx', dragRX.toFixed(2) + 'deg');
+    }
+
+    anchor.addEventListener('pointerdown', function (event) {
+      dragging = true;
+      velocity = 0;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      anchor.classList.add('is-dragging');
+      scene.classList.add('is-dragging');
+      if (anchor.setPointerCapture) {
+        try { anchor.setPointerCapture(event.pointerId); } catch (error) { /* 忽略 */ }
+      }
+      event.preventDefault();
+    });
+
+    anchor.addEventListener('pointermove', function (event) {
+      if (!dragging) return;
+      var dx = event.clientX - lastX;
+      var dy = event.clientY - lastY;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      dragRY += dx * .5;
+      dragRX = Math.max(-26, Math.min(32, dragRX - dy * .32));
+      velocity = dx * .5;
+      if (!frame) frame = window.requestAnimationFrame(apply);
+    });
+
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      anchor.classList.remove('is-dragging');
+      scene.classList.remove('is-dragging');
+      if (reduceMotion || Math.abs(velocity) < 1.2) return;
+      (function glide() {
+        velocity *= .93;
+        dragRY += velocity;
+        apply();
+        if (Math.abs(velocity) > .25) {
+          window.requestAnimationFrame(glide);
+        }
+      })();
+    }
+
+    anchor.addEventListener('pointerup', endDrag);
+    anchor.addEventListener('pointercancel', endDrag);
+    anchor.addEventListener('lostpointercapture', endDrag);
   }
 
   /* ---------- 生成过渡层 ---------- */
@@ -309,6 +376,7 @@
       setupReveal();
       setupParallax();
       setupPrismHero();
+      setupPrism3D();
       setupScrollDepth();
     }, { once: true });
   } else {
@@ -317,6 +385,7 @@
     setupReveal();
     setupParallax();
     setupPrismHero();
+    setupPrism3D();
     setupScrollDepth();
   }
 })();

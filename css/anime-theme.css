@@ -4556,3 +4556,170 @@ main > .container .safe-note { margin: 22px auto 0; }
   background-size: 100% 20px, 100% 18px, 160px 160px, 14px 14px;
   background-position: left top, left bottom, left top, left top;
 }
+
+/* ============ 首页：真 3D 棱镜（方案 A·手绘玻璃风） ============ */
+/* 隐藏原 SVG 里的平面棱镜本体，光束/星光/进入光保留 */
+.prism-art .prism-body { opacity: 0; }
+
+.prism-3d {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  perspective: 900px;
+  perspective-origin: 50% 36%;
+  pointer-events: none;
+}
+.p3d-anchor {
+  --p3d-scale: 1.12;
+  position: absolute;
+  left: 50.3%;
+  top: 39%;
+  width: 0;
+  height: 0;
+  transform: scale(var(--p3d-scale));
+  transform-style: preserve-3d;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.p3d-anchor.is-dragging { cursor: grabbing; }
+.p3d-shadow {
+  position: absolute;
+  left: 0;
+  top: 84px;
+  width: 192px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(28, 16, 44, .62), rgba(28, 16, 44, 0) 70%);
+  filter: blur(3px);
+}
+.p3d-float {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  animation: p3d-float 7.2s ease-in-out infinite;
+}
+.p3d-rig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  transform:
+    rotateX(calc(-18deg + var(--prism-rx, 0deg) + var(--p3d-drag-rx, 0deg)))
+    rotateY(calc(-32deg + var(--prism-ry, 0deg) + var(--p3d-drag-ry, 0deg)))
+    rotateZ(-3deg);
+  will-change: transform;
+}
+.p3d-spin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(-5deg);
+  animation: p3d-spin 9.5s ease-in-out infinite;
+}
+
+/* 面：跟插画同一套勾线与粉彩渐变，不用半透明玻璃，避免发灰 */
+.p3d-face {
+  position: absolute;
+  display: block;
+  border: 2px solid #33263d;
+  border-radius: 2px;
+}
+.p3d-wall { width: 150px; height: 140px; left: -75px; top: -70px; }
+.p3d-wall-1 {
+  transform: rotateY(0deg) translateZ(43.3px);
+  background: linear-gradient(155deg, #fff7f0 0%, #ffd9de 38%, #f797ad 72%, #e87f9c 100%);
+}
+.p3d-wall-2 {
+  transform: rotateY(120deg) translateZ(43.3px);
+  background: linear-gradient(155deg, #fdfaff 0%, #e8ddff 40%, #a8cdf5 78%, #8fbcf0 100%);
+}
+.p3d-wall-3 {
+  transform: rotateY(240deg) translateZ(43.3px);
+  background: linear-gradient(155deg, #fffdf3 0%, #ffedc2 45%, #ffd980 80%, #f6bd66 100%);
+}
+/* 正面两道白色反光 + 一块小三角高光，和插画里的光一模一样 */
+.p3d-wall-1::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(112deg, rgba(255, 255, 255, 0) 24%, rgba(255, 255, 255, .6) 26%, rgba(255, 255, 255, .6) 29%, rgba(255, 255, 255, 0) 31%),
+    linear-gradient(112deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, .32) 42%, rgba(255, 255, 255, .32) 44%, rgba(255, 255, 255, 0) 46%);
+  pointer-events: none;
+}
+.p3d-wall-1::before {
+  content: "";
+  position: absolute;
+  left: 26%;
+  top: 11%;
+  width: 26px;
+  height: 17px;
+  clip-path: polygon(15% 0%, 100% 45%, 0% 100%);
+  background: rgba(255, 255, 255, .45);
+  pointer-events: none;
+}
+/* 上下三角盖：深色底当描边，内层裁出粉彩，线稿感和插画一致 */
+.p3d-cap {
+  width: 150px;
+  height: 129.9px;
+  left: -75px;
+  top: -64.95px;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  background: #33263d;
+}
+.p3d-cap::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  clip-path: inherit;
+  pointer-events: none;
+}
+.p3d-cap-top {
+  transform: translateY(-70px) translateZ(-21.65px) rotateX(90deg);
+}
+.p3d-cap-top::after {
+  background: linear-gradient(145deg, #fffdfb 0%, #fff3ec 45%, #ffe3df 78%, #ffd4dd 100%);
+}
+.p3d-cap-bottom {
+  transform: translateY(70px) translateZ(-21.65px) rotateX(90deg) rotateY(180deg);
+}
+.p3d-cap-bottom::after {
+  background: linear-gradient(150deg, #d9ccf3 0%, #b7a6e8 50%, #7c6bb7 100%);
+}
+/* 星星：跟插画里的四角星同一形状，颜色取三条光束 */
+.p3d-spark {
+  position: absolute;
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  animation: p3d-twinkle 5.6s ease-in-out infinite;
+}
+.p3d-spark-1 { left: 68%; top: 22%; width: 15px; height: 15px; background: #ffd9b8; animation-delay: -.6s; }
+.p3d-spark-2 { left: 26%; top: 68%; width: 11px; height: 11px; background: #cfe8ff; animation-delay: -2.4s; }
+.p3d-spark-3 { left: 30%; top: 13%; width: 9px; height: 9px; background: #d9c6ff; animation-delay: -3.8s; }
+@keyframes p3d-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes p3d-spin {
+  0%, 100% { transform: rotateY(-5deg); }
+  50% { transform: rotateY(6deg); }
+}
+@keyframes p3d-twinkle {
+  0%, 100% { opacity: .35; transform: scale(.72); }
+  50% { opacity: 1; transform: scale(1); }
+}
+@media (max-width: 980px) {
+  .p3d-anchor { --p3d-scale: 1.02; }
+}
+@media (max-width: 620px) {
+  .p3d-anchor { --p3d-scale: .88; }
+}
+@media (max-width: 420px) {
+  .p3d-anchor { --p3d-scale: .8; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p3d-float, .p3d-spin, .p3d-spark { animation: none; }
+  .p3d-spark { opacity: .8; }
+}

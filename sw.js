@@ -11,7 +11,7 @@
  */
 'use strict';
 
-var CACHE = 'relationship-prism-v4';
+var CACHE = 'relationship-prism-v5';
 
 var CORE = [
   './',
