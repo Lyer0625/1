@@ -4607,7 +4607,7 @@ main > .container .safe-note { margin: 22px auto 0; }
   transform-style: preserve-3d;
   transform:
     rotateX(calc(-18deg + var(--prism-rx, 0deg) + var(--p3d-drag-rx, 0deg)))
-    rotateY(calc(-32deg + var(--prism-ry, 0deg) + var(--p3d-drag-ry, 0deg)))
+    rotateY(calc(-58deg + var(--prism-ry, 0deg) + var(--p3d-drag-ry, 0deg)))
     rotateZ(-3deg);
   will-change: transform;
 }
@@ -4703,8 +4703,8 @@ main > .container .safe-note { margin: 22px auto 0; }
   50% { transform: translateY(-7px); }
 }
 @keyframes p3d-spin {
-  0%, 100% { transform: rotateY(-5deg); }
-  50% { transform: rotateY(6deg); }
+  0%, 100% { transform: rotateY(-4deg); }
+  50% { transform: rotateY(4deg); }
 }
 @keyframes p3d-twinkle {
   0%, 100% { opacity: .35; transform: scale(.72); }
