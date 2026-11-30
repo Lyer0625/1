@@ -1516,7 +1516,7 @@
     lines.push('—— 关系棱镜 · 2026 Qoder 高校创造力大赛 · LifeHack');
     var pageUrl = window.location.origin && window.location.origin.indexOf('http') === 0
       ? window.location.origin + '/theater.html'
-      : 'https://relationship-prism-lc1fbaicwy9.qoder.zone/theater.html';
+      : 'https://relationship-prism-7p862yn8q17.qoder.zone/theater.html';
     lines.push(pageUrl);
     return lines.join('\n');
   }
