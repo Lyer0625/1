@@ -11,10 +11,9 @@
  */
 'use strict';
 
-/* v16：首页示例卡换成「白光入射 → 镜内分色 → 四束彩光」的玻璃棱镜插画，
-   去掉 WebGL/three.js 3D 层和 cards 右侧的维度标签（改为场景内图例），
-   首屏不再有挡住画面的粉色方块；three.js 与 hero-gl.js 一并移除。 */
-var CACHE = 'relationship-prism-v16';
+/* v17：四束出射光加亮芯与出射闪光、镜内分色更清晰；报告页左栏目录垫浅色纸卡，
+   压在背景图上也能读清。 */
+var CACHE = 'relationship-prism-v17';
 
 var CORE = [
   './',
