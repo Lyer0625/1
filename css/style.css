@@ -41,6 +41,8 @@ body {
   font-family: var(--site-font);
   color: var(--site-fg);
   font-size: 17px;
+  /* 纯色兜底：不支持 color-mix 的旧版手机浏览器也能拿到底色，不会透出白屏 */
+  background-color: var(--site-bg);
   background:
     linear-gradient(112deg, transparent 40%, color-mix(in srgb, var(--dim-3) 8%, transparent) 50%, color-mix(in srgb, var(--dim-4) 7%, transparent) 57%, transparent 68%),
     radial-gradient(900px 520px at 88% -8%, color-mix(in srgb, var(--site-accent) 9%, transparent), transparent 62%),
@@ -116,6 +118,7 @@ p { margin: 0; }
   position: sticky;
   top: 0;
   z-index: 30;
+  background: rgba(251, 246, 239, .92);
   background: color-mix(in srgb, var(--site-bg) 84%, transparent);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid color-mix(in srgb, var(--site-border) 72%, transparent);

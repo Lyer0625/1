@@ -15,9 +15,14 @@
   var lite = reduce || weak || /[?&]lite=1/.test(window.location.search || '');
   if (lite) root.classList.add('rp-lite');
 
+  /* 手机/触屏视口：整屏固定视差层与混合模式会让移动端合成器白闪，
+     这类设备不再注入纵深层（CSS 里也做了隐藏兜底）。 */
+  var small = mq('(max-width: 1023px)').matches;
+
   /* ---------- 1. 视差层注入 ---------- */
   function mountLayers() {
     if (document.querySelector('.depth-layer')) return;
+    if (lite || coarse || small) return;
     ['mid', 'fore'].forEach(function (kind) {
       var layer = document.createElement('div');
       layer.className = 'depth-layer depth-' + kind;
@@ -133,6 +138,9 @@
   function mountTachie() {
     var card = document.querySelector('.preview-card');
     if (!card || document.querySelector('.rp-tachie')) return;
+    /* 窄屏：立绘本来就被 CSS 隐藏（≤1180px 会压字），
+       不注入就不必下载两张 267 KB 的 PNG，也少一层合成。 */
+    if (window.innerWidth <= 1180) return;
     var wrap = document.createElement('div');
     wrap.className = 'rp-tachie';
     wrap.setAttribute('aria-hidden', 'true');
