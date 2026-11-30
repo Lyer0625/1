@@ -1,7 +1,7 @@
-/* 关系棱镜 · v8 纵深 / 3D 镜头 / 立绘微动 / 滚动叙事
-   依赖：无第三方库（WebGL 棱镜按需加载本地 three.js）。
-   降级：prefers-reduced-motion、低性能设备、无 WebGL、无 JS 时，
-        内容层与原有 CSS 3D 棱镜完全不受影响。 */
+/* 关系棱镜 · v8 纵深 / 镜头视差 / 立绘微动 / 滚动叙事
+   依赖：无第三方库、零外网请求。
+   降级：prefers-reduced-motion、低性能设备、无 JS 时，
+        内容层与首屏棱镜插画完全不受影响。 */
 (function () {
   'use strict';
 
@@ -193,44 +193,6 @@
     });
   }
 
-  /* ---------- 5. WebGL 真 3D 棱镜：可见时才加载本地 three.js ---------- */
-  function mountGL() {
-    var scene = document.querySelector('.prism-scene');
-    if (!scene || lite || window.RP_GL_LOADED) return;
-    if (!window.WebGLRenderingContext) return;
-    try {
-      var probe = document.createElement('canvas');
-      var gl = probe.getContext('webgl2') || probe.getContext('webgl');
-      if (!gl) return;
-    } catch (error) { return; }
-
-    function load() {
-      if (window.RP_GL_LOADED) return;
-      /* 直接双击打开（file://）时 ES module 会被本地文件策略拦住，
-         这里先跳过，首屏继续用 2D 版画棱镜，不影响任何功能。 */
-      if (location.protocol === 'file:') return;
-      window.RP_GL_LOADED = true;
-      import('./hero-gl.js').then(function (mod) {
-        if (mod && typeof mod.mountHeroPrism === 'function') mod.mountHeroPrism(scene);
-      }).catch(function () {
-        window.RP_GL_LOADED = false;
-      });
-    }
-
-    if (!('IntersectionObserver' in window)) { window.setTimeout(load, 1800); return; }
-    var seen = false;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting && !seen) {
-          seen = true;
-          window.setTimeout(load, 420);
-          io.disconnect();
-        }
-      });
-    }, { threshold: .2 });
-    io.observe(scene);
-  }
-
   /* ---------- 6. 进站开场：首屏分层入场（只在首页，2.6 秒） ---------- */
   function mountOpening() {
     if (lite || !document.querySelector('.hero')) return;
@@ -305,7 +267,6 @@
     mountTachie();
     trackPointer();
     trackScroll();
-    mountGL();
     mountOpening();
   }
 

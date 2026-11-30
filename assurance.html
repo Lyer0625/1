@@ -153,11 +153,11 @@
           <ul class="qa-list">
             <li><b>断网可用：</b>把本机的站点服务停掉（等价于源站不可达）后逐个访问 9 个页面，<b>9/9</b> 都能打开并完整渲染——标题、正文、背景图层、按钮都在，题库页的可选项、规律分析页的输入框、报告页的 3D 画布、证据室的 66 条题目与 30 条文献都照常出现；这一轮 9 页的控制台消息合计 0 条。这条现在由 <code>tools/offline-live.js</code> 一键复跑：脚本自己起服务、预热缓存、杀掉进程、再逐页导航并检查离线标记与提示条。</li>
             <li><b>离线提示有两条独立路径：</b>① Service Worker 回落到本地副本时会在 HTML 里注入离线标记，页面读到就显示「现在没网 · 这是之前存好的版本，你的测试结果都还在」；② 设备真正断网时 <code>navigator.onLine</code> 为假，显示「没网了 · 页面和结果都存在本机，可以继续用」，这条不依赖 ①。两种提示都带 <code>role="status"</code> 与 <code>aria-live="polite"</code>。① 这条我们修过一次：原来探测源站用的是普通 <code>fetch</code>，浏览器自己的磁盘缓存会在断源时直接把旧文档答上，Service Worker 就以为网络正常、不注入标记——实测当时 8 页里只有 2 页出横幅。把探测改成 <code>cache: 'no-store'</code> 之后重测，<b>全部页面</b>都出现横幅（同一台机器、同一份缓存、普通刷新不加任何参数；2026-11-30 复测为 9 页全部命中）。</li>
-            <li><b>离线模块单测：</b>12 项全过（1 项沙箱自检 + 11 项行为断言），包括「文档网络探测必须带 <code>cache: 'no-store'</code>」「慢网 1.5 秒内回落到本地副本」「缓存写入失败不影响页面」「跨源请求不拦截」「激活时清掉旧版本缓存」「已带标记的文档不二次注入」。测的就是线上这份 <code>sw.js</code> 本体（脚本把它读进同源 iframe 再用假 caches / fetch 触发），做法见第 10 节；文件在源码仓库的 <code>tools/offline-tests.js</code>，不在站点目录里、不会被浏览器下载，所以上面的 76 个文件不含它。</li>
+            <li><b>离线模块单测：</b>12 项全过（1 项沙箱自检 + 11 项行为断言），包括「文档网络探测必须带 <code>cache: 'no-store'</code>」「慢网 1.5 秒内回落到本地副本」「缓存写入失败不影响页面」「跨源请求不拦截」「激活时清掉旧版本缓存」「已带标记的文档不二次注入」。测的就是线上这份 <code>sw.js</code> 本体（脚本把它读进同源 iframe 再用假 caches / fetch 触发），做法见第 10 节；文件在源码仓库的 <code>tools/offline-tests.js</code>，不在站点目录里、不会被浏览器下载，所以上面的 74 个文件不含它。</li>
             <li><b>慢网对比：</b>在 8 KB/s、4 秒封顶的极端限速下，已经缓存过的设备渲染出完整页面（截图 782 KB 的像素内容），从未缓存过的设备只有白屏（146 KB）。同样的条件下，离线层是决定性的。</li>
             <li><b>冷启动：</b>40 KB/s 限速下，首次完整加载 7.35 秒；之后所有静态资源走本机缓存。</li>
-            <li><b>体积：</b>整站 76 个文件、5.70 MB（5.43 MiB，按字节累加，不含 .DS_Store）。其中 29 张 JPG 共 2.46 MB、3 张 PNG 共 1.14 MB（纵深图层、吉祥物立绘、分享封面）；9 个 HTML 共 631 KB；21 个 JS 共 1026 KB；3 个 CSS 共 233 KB；10 个 woff2 字体分片共 150 KB；1 个 SVG。</li>
-            <li><b>唯一第三方库：</b>首屏真 3D 棱镜使用 three.js（MIT 协议）655 KB，已下载到本地随站点一起分发，运行时不向任何外部服务器发请求。它只在支持 WebGL 的设备上按需动态加载；不支持、被关掉或加载失败时，棱镜自动退回纯 CSS 3D 版本，功能完全不受影响。21 个 JS 里扣掉这 655 KB，自研部分共 371 KB（含 <code>sw.js</code>）。</li>
+            <li><b>体积：</b>整站 74 个文件、5.01 MB（4.78 MiB，按字节累加，不含 .DS_Store）。其中 29 张 JPG 共 2.46 MB、3 张 PNG 共 1.14 MB（纵深图层、吉祥物立绘、分享封面）；9 个 HTML 共 632 KB；19 个 JS 共 361 KB；3 个 CSS 共 228 KB；10 个 woff2 字体分片共 150 KB；1 个 SVG。</li>
+            <li><b>零第三方库：</b>全站 19 个 JS 都是自己写的（含 <code>sw.js</code>，共 361 KB），没有引入任何框架或运行时库；首屏棱镜是一张纯 SVG 玻璃插画加 CSS 关键帧，不加载 3D 引擎。运行时不向任何外部服务器发请求，这一点在第 02 节能当场核对。</li>
             <li><b>字体：</b>标题用的思源宋体（SIL OFL 协议）按本站实际用到的 328 个字形切成 10 个 woff2 分片，共 150 KB，同样放在本地，不请求 Google Fonts。</li>
           </ul>
           <p class="qa-note">口径说明：限速测试用本地代理模拟，实测环境是 macOS 上的 Chrome（headless 新渲染管线）。「断源」是把本机托管站点的那个 HTTP 服务进程停掉，让源站真的连不上；不是拔网线或开飞行模式，所以第 ② 条 <code>navigator.onLine</code> 路径是靠代码与离线模块单测确认的，没有请人在真断网的设备上走过一遍流程。真机 4G / Wi-Fi 的具体秒数我们也没有外部用户数据，不编数字。</p>
@@ -168,17 +168,17 @@
           <h2 class="section-title" id="qa-visual-title">每一个视觉决定，背后有一篇文献或一条标准</h2>
           <p class="lede">二次元、3D 化、高级感这几个词很容易变成「我觉得好看」。下面把视觉部分拆成能核对的条目：为什么这么做、依据是什么、不满足条件时怎么退。依据都是公开可查的论文与规范原文，不是我们自己发明的说法。</p>
           <ul class="qa-list">
-            <li><b>首屏决定 judgement，所以纵深放在第一屏。</b>Lindgaard、Chu、Labine 等人在 CHI 2006 的论文 <i>Attentional resource demands of website aesthetic judgments</i> 里测到：人们在 <b>50 毫秒</b>内就会对网站外观形成稳定判断，快到来不及读文字。这一页因此把三层视差、3D 棱镜和标题字压在首屏，把说明文案往后放。<a class="src-line" href="https://dl.acm.org/doi/10.1145/1120212.1120265" target="_blank" rel="noopener noreferrer">ACM DOI 10.1145/1120212.1120265</a></li>
+            <li><b>首屏决定 judgement，所以纵深放在第一屏。</b>Lindgaard、Chu、Labine 等人在 CHI 2006 的论文 <i>Attentional resource demands of website aesthetic judgments</i> 里测到：人们在 <b>50 毫秒</b>内就会对网站外观形成稳定判断，快到来不及读文字。这一页因此把三层视差、棱镜插画和标题字压在首屏，把说明文案往后放。<a class="src-line" href="https://dl.acm.org/doi/10.1145/1120212.1120265" target="_blank" rel="noopener noreferrer">ACM DOI 10.1145/1120212.1120265</a></li>
             <li><b>圆润 = 更「好按」，这是被测出来的。</b>Kurosu 与 Kashima 1995 年发表在 Human Vision and Electronic Imaging 的实验发现，带圆润轮廓的界面被评为更好用，即使功能完全相同（俗称「娃娃脸效应」）。所以整站是 24–32px 大圆角、2px 描边、卡片之间留大片空白，而不是锋利的小圆角硬边。<a class="src-line" href="https://www.tandfonline.com/doi/abs/10.1080/10447318.2014.923912" target="_blank" rel="noopener noreferrer">后续复现综述</a></li>
             <li><b>可爱图像之后，人的细节注意力会变好。</b>Nittono 等人 2012 年在 <i>PLOS ONE</i> 发表的 <i>Power of Kawaii</i> 实验显示，看完可爱图片后被试在精细搜索、注意力任务上表现更好。这解释了为什么吉祥物只在开场、报告揭晓和剧场出现——放在答题页会打断阅读节奏，反而没有收益。<a class="src-line" href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0035230" target="_blank" rel="noopener noreferrer">PLOS ONE 7(5): e35230</a></li>
-            <li><b>「二次元感」靠的是卡通渲染，不是写实 3D。</b>我们让 3D 棱镜用三档色阶的 <code>MeshToonMaterial</code> 加 <code>EdgesGeometry</code> 描边，而不是 PBR 写实材质。依据是 Harada 与 Kodama 2025 年关于「anime-style 三维观感」的实验研究：在 anime-likeness 与好感度评分上，明确的平面化卡通着色和描边比写实化模型更接近二次元审美。顺带一说，这条也和传统动画的赛璐珞分层逻辑一致。<a class="src-line" href="https://arxiv.org/list/cs.HC/recent" target="_blank" rel="noopener noreferrer">arXiv cs.HC 检索</a></li>
+            <li><b>「二次元感」来自平涂和描边，不是写实渲染。</b>首屏棱镜、角色图和卡片插画都用平涂色块 + 深色勾线，不追求写实材质与光影；这跟传统动画的赛璐珞分层是同一套逻辑，也是本站插画统一笔触的取舍。我们没有对这种画风做过效果打分，只把它当作全站视觉语言的基准。</li>
             <li><b>动画只碰 transform 和 opacity。</b>视差、呼吸、翻开、聚光灯全部只改这两个属性，配合 <code>will-change</code> 与合成层，避免逐帧触发 layout/paint。这是 MDN 的 <i>Animation performance</i> 和 web.dev <i>Fast CSS animations</i> 里明确给出的做法。</li>
-            <li><b>能关，才是合格的动效。</b>WCAG 2.1 的 SC 2.3.3（Animation from Interactions）要求交互触发的非必要动画可以关闭，SC 2.2.2 要求自动播放的内容能暂停/隐藏。对应实现：系统开「减弱动态效果」时首屏动画、粒子、立绘呼吸、聚光灯摆动整体停用；地址后加 <code>?lite=1</code> 可强制走轻量版；WebGL 不支持或加载失败自动退回纯 CSS 3D；左下角 ♪ 一键静音并记住偏好。</li>
+            <li><b>能关，才是合格的动效。</b>WCAG 2.1 的 SC 2.3.3（Animation from Interactions）要求交互触发的非必要动画可以关闭，SC 2.2.2 要求自动播放的内容能暂停/隐藏。对应实现：系统开「减弱动态效果」时首屏动画、粒子、立绘呼吸、聚光灯摆动整体停用；地址后加 <code>?lite=1</code> 可强制走轻量版；左下角 ♪ 一键静音并记住偏好。</li>
             <li><b>背景图可见后，文字必须还读得清。</b>WCAG 2.1 SC 1.4.3 要求正文对比度 4.5:1、大字 3:1。背景图层从「被卡片完全挡住」调成可见后，做了两件事：各页独立透明度（首页/合盘/自证页 .82，答题 .66，规律 .60，报告 .62，剧场 .20——剧场是暗色舞台，压到最低），以及在标题与导语块下面铺一层边缘渐隐的浅色「纸」。然后用截图像素取样实测（取文字块内最暗 2% 与最亮 88% 的相对亮度算比值）：报告页导语 4.02 → 4.96，自证页导语 390 宽 5.01 → 7.02，规律页 7.18、剧场页 7.16，首页标题 13.6，全部越过 4.5:1。第 03 节的控件级检测同时重跑，对比度不足仍是 0 个。</li>
-            <li><b>WebGL 只在看得见的时候跑。</b>棱镜用 IntersectionObserver 进入视口才动态 import，离开视口暂停渲染循环，设备像素比上限 1.5。理由是 Chrome DevTools 的 GPU 动画文档与 web.dev 关于能耗的建议：持续渲染会显著抬高发热与耗电，而用户看不见的渲染帧是纯浪费。</li>
-            <li><b>素材全部可商用、可离线。</b>背景与角色图来自 Pixabay / Pexels 的免费商用许可（无需署名、可修改），标题字体思源宋体是 SIL OFL 协议，three.js 是 MIT 协议，且都下载到本地分发。运行时零外网请求，这一点在第 02 节「这一页请求了哪些域名」按钮里能当场看到结果。</li>
+            <li><b>首屏棱镜没有运行时渲染开销。</b>它是一张静态 SVG 插画，分色光束、星光和入射光都用 CSS 关键帧做呼吸与流动，没有逐帧计算的 3D 渲染循环；动画属性同样只碰 transform 与 opacity。</li>
+            <li><b>素材全部可商用、可离线。</b>背景与角色图来自 Pixabay / Pexels 的免费商用许可（无需署名、可修改），标题字体思源宋体是 SIL OFL 协议，已下载到本地分发。运行时零外网请求，这一点在第 02 节「这一页请求了哪些域名」按钮里能当场看到结果。</li>
           </ul>
-          <p class="qa-note">诚实边界：上面第一条到第四条是公开实验结论，我们把它们当作设计取舍的理由，不是「照做就一定提升」的保证；具体到本站的效果我们没有做过 A/B 用户测试，也没有请被试打过分。真机（尤其低端安卓与 iOS Safari）上的 WebGL 帧率还没系统测过，写在第 09 节「没做到的部分」里。</p>
+          <p class="qa-note">诚实边界：上面第一条到第四条是公开实验结论，我们把它们当作设计取舍的理由，不是「照做就一定提升」的保证；具体到本站的效果我们没有做过 A/B 用户测试，也没有请被试打过分。</p>
         </section>
 
         <section id="qa-engine" class="panel report-card" aria-labelledby="qa-engine-title">

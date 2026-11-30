@@ -78,42 +78,42 @@
               <defs>
                 <linearGradient id="prismBeamIn" x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0" stop-color="#fffdfb" stop-opacity="0"/>
-                  <stop offset=".55" stop-color="#fffdfb" stop-opacity=".42"/>
-                  <stop offset="1" stop-color="#fffdfb" stop-opacity=".95"/>
+                  <stop offset=".5" stop-color="#fffdfb" stop-opacity=".5"/>
+                  <stop offset="1" stop-color="#fffdfb" stop-opacity=".96"/>
                 </linearGradient>
-                <linearGradient id="prismBeam1" x1="0" y1="1" x2="1" y2="0">
-                  <stop offset="0" stop-color="#ff9fb3" stop-opacity=".95"/>
-                  <stop offset=".55" stop-color="#ffb8c4" stop-opacity=".5"/>
-                  <stop offset="1" stop-color="#ffd9c7" stop-opacity=".05"/>
+                <linearGradient id="prismBeam1" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#ff8fa8" stop-opacity=".9"/>
+                  <stop offset=".5" stop-color="#ffb3c2" stop-opacity=".5"/>
+                  <stop offset="1" stop-color="#ffd9e0" stop-opacity=".05"/>
                 </linearGradient>
-                <linearGradient id="prismBeam2" x1="0" y1="1" x2="1" y2=".3">
-                  <stop offset="0" stop-color="#8ecbff" stop-opacity=".95"/>
-                  <stop offset=".6" stop-color="#b9e2ff" stop-opacity=".42"/>
+                <linearGradient id="prismBeam2" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#7fc4ff" stop-opacity=".9"/>
+                  <stop offset=".5" stop-color="#a9d9ff" stop-opacity=".46"/>
                   <stop offset="1" stop-color="#d9f2ff" stop-opacity=".05"/>
                 </linearGradient>
-                <linearGradient id="prismBeam3" x1="0" y1="0" x2="1" y2=".4">
-                  <stop offset="0" stop-color="#ffd980" stop-opacity=".95"/>
-                  <stop offset=".55" stop-color="#ffe6a8" stop-opacity=".46"/>
+                <linearGradient id="prismBeam3" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#ffd06e" stop-opacity=".9"/>
+                  <stop offset=".5" stop-color="#ffe2a0" stop-opacity=".46"/>
                   <stop offset="1" stop-color="#fff3ce" stop-opacity=".06"/>
                 </linearGradient>
-                <linearGradient id="prismBeam4" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#c7a8ff" stop-opacity=".95"/>
-                  <stop offset=".6" stop-color="#d9c6ff" stop-opacity=".44"/>
+                <linearGradient id="prismBeam4" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#b892ff" stop-opacity=".9"/>
+                  <stop offset=".6" stop-color="#d4bdff" stop-opacity=".44"/>
                   <stop offset="1" stop-color="#eee5ff" stop-opacity=".05"/>
                 </linearGradient>
-                <linearGradient id="prismFacetRose" x1=".2" y1="0" x2=".8" y2="1">
-                  <stop offset="0" stop-color="#fff4ef"/>
-                  <stop offset=".5" stop-color="#ffc7cd"/>
-                  <stop offset="1" stop-color="#f28ea6"/>
+                <linearGradient id="prismFacetRose" x1=".15" y1="0" x2=".85" y2="1">
+                  <stop offset="0" stop-color="#fff7f2"/>
+                  <stop offset=".45" stop-color="#ffc9d2"/>
+                  <stop offset="1" stop-color="#ef819c"/>
                 </linearGradient>
-                <linearGradient id="prismFacetSky" x1=".2" y1="0" x2=".9" y2="1">
-                  <stop offset="0" stop-color="#fff8ef"/>
-                  <stop offset=".45" stop-color="#e2d8ff"/>
-                  <stop offset="1" stop-color="#a8cdf5"/>
+                <linearGradient id="prismFacetSky" x1=".1" y1="0" x2=".9" y2="1">
+                  <stop offset="0" stop-color="#fdfaff"/>
+                  <stop offset=".5" stop-color="#d5c8ff"/>
+                  <stop offset="1" stop-color="#97c2f2"/>
                 </linearGradient>
                 <linearGradient id="prismSide" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#b7a6e8"/>
-                  <stop offset="1" stop-color="#7c6bb7"/>
+                  <stop offset="0" stop-color="#a08ee0"/>
+                  <stop offset="1" stop-color="#6d5aa8"/>
                 </linearGradient>
                 <radialGradient id="prismHalo" cx=".5" cy=".5" r=".5">
                   <stop offset="0" stop-color="#ffd2dd" stop-opacity=".32"/>
@@ -123,50 +123,64 @@
                 <filter id="prismSoft" x="-30%" y="-30%" width="160%" height="160%">
                   <feGaussianBlur stdDeviation="6"/>
                 </filter>
+                <clipPath id="prismGlass">
+                  <polygon points="146,38 176,24 234,140 204,158 84,158"/>
+                </clipPath>
               </defs>
 
-              <ellipse cx="206" cy="112" rx="164" ry="98" fill="url(#prismHalo)"/>
+              <ellipse cx="202" cy="106" rx="172" ry="100" fill="url(#prismHalo)"/>
 
               <g class="prism-rig">
-                <g class="prism-beams" opacity=".9">
-                  <path d="M 181 88 L 360 16 L 360 42 Z" fill="url(#prismBeam1)"/>
-                  <path d="M 190 104 L 360 76 L 360 98 Z" fill="url(#prismBeam2)"/>
-                  <path d="M 197 120 L 360 126 L 360 149 Z" fill="url(#prismBeam3)"/>
-                  <path d="M 204 136 L 360 181 L 360 206 Z" fill="url(#prismBeam4)"/>
+                <ellipse cx="152" cy="170" rx="90" ry="12" fill="#0d0816" opacity=".5" filter="url(#prismSoft)"/>
+
+                <g class="prism-beams" opacity=".92">
+                  <path d="M 190 52 L 360 8 L 360 36 Z" fill="url(#prismBeam1)"/>
+                  <path d="M 201 74 L 360 58 L 360 88 Z" fill="url(#prismBeam2)"/>
+                  <path d="M 214 100 L 360 114 L 360 144 Z" fill="url(#prismBeam3)"/>
+                  <path d="M 227 126 L 360 166 L 360 196 Z" fill="url(#prismBeam4)"/>
                 </g>
-                <g class="prism-beams-glow" filter="url(#prismSoft)" opacity=".5" aria-hidden="true">
-                  <path d="M 181 88 L 360 16 L 360 42 Z" fill="url(#prismBeam1)"/>
-                  <path d="M 190 104 L 360 76 L 360 98 Z" fill="url(#prismBeam2)"/>
-                  <path d="M 197 120 L 360 126 L 360 149 Z" fill="url(#prismBeam3)"/>
-                  <path d="M 204 136 L 360 181 L 360 206 Z" fill="url(#prismBeam4)"/>
+                <g class="prism-beams-glow" filter="url(#prismSoft)" opacity=".55" aria-hidden="true">
+                  <path d="M 190 52 L 360 8 L 360 36 Z" fill="url(#prismBeam1)"/>
+                  <path d="M 201 74 L 360 58 L 360 88 Z" fill="url(#prismBeam2)"/>
+                  <path d="M 214 100 L 360 114 L 360 144 Z" fill="url(#prismBeam3)"/>
+                  <path d="M 227 126 L 360 166 L 360 196 Z" fill="url(#prismBeam4)"/>
                 </g>
 
                 <g class="prism-in">
-                  <path d="M -8 100 L 130 94 L 130 116 L -8 124 Z" fill="url(#prismBeamIn)" opacity=".85"/>
-                  <line class="prism-in-stream" x1="-8" y1="112" x2="128" y2="104.5" stroke="#fffdfb" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="10 7" opacity=".8" pathLength="120"/>
-                  <ellipse cx="128" cy="104.5" rx="14" ry="7" fill="#fffdfb" opacity=".5" filter="url(#prismSoft)"/>
+                  <path d="M -12 90 L 111 99 L 111 109 L -12 118 Z" fill="url(#prismBeamIn)" opacity=".9"/>
+                  <line class="prism-in-stream" x1="-12" y1="104" x2="108" y2="104" stroke="#fffdfb" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="10 7" opacity=".85" pathLength="120"/>
                 </g>
 
                 <g class="prism-body">
-                  <polygon points="182,16 120,132 242,132" fill="#5f527c" stroke="#33263d" stroke-width="1.8" stroke-linejoin="round"/>
-                  <polygon points="152,34 182,16 242,132 212,150" fill="url(#prismSide)" stroke="#33263d" stroke-width="2" stroke-linejoin="round"/>
-                  <polygon points="152,34 90,150 212,150" fill="#fff1e6" stroke="#33263d" stroke-width="2.4" stroke-linejoin="round"/>
-                  <polygon points="152,34 90,150 151,150" fill="url(#prismFacetRose)"/>
-                  <polygon points="152,34 151,150 212,150" fill="url(#prismFacetSky)"/>
-                  <path d="M148 48 L132 93" stroke="#fff" stroke-width="3" opacity=".3" stroke-linecap="round"/>
-                  <path d="M162 48 L176 60 L158 70 Z" fill="#fff" opacity=".26"/>
-                  <line x1="152" y1="34" x2="151" y2="150" stroke="#33263d" stroke-width="1.5" opacity=".62"/>
-                  <line x1="150" y1="40" x2="98" y2="146" stroke="#fff" stroke-width="1" opacity=".35"/>
-                  <line x1="152" y1="34" x2="182" y2="16" stroke="#33263d" stroke-width="1.8" stroke-linecap="round"/>
-                  <line x1="182" y1="16" x2="242" y2="132" stroke="#33263d" stroke-width="1.8" stroke-linecap="round"/>
-                  <circle cx="152" cy="34" r="2.8" fill="#fffdfb" stroke="#33263d" stroke-width="1.4"/>
+                  <polygon points="146,38 176,24 234,140 204,158" fill="url(#prismSide)" stroke="#33263d" stroke-width="2" stroke-linejoin="round"/>
+                  <polygon points="146,38 84,158 204,158" fill="#fff6f0" stroke="#33263d" stroke-width="2.4" stroke-linejoin="round"/>
+                  <polygon points="146,38 84,158 141,158" fill="url(#prismFacetRose)" opacity=".82"/>
+                  <polygon points="146,38 141,158 204,158" fill="url(#prismFacetSky)" opacity=".6"/>
+                  <g clip-path="url(#prismGlass)">
+                    <path d="M 112 104 L 172 84 L 180 120 Z" fill="#fffdfb" opacity=".3"/>
+                    <line x1="112" y1="104" x2="190" y2="52" stroke="#ff86a2" stroke-width="3.2" stroke-linecap="round" opacity=".5"/>
+                    <line x1="112" y1="104" x2="201" y2="74" stroke="#6cbcff" stroke-width="3.2" stroke-linecap="round" opacity=".5"/>
+                    <line x1="112" y1="104" x2="214" y2="100" stroke="#ffcf62" stroke-width="3.2" stroke-linecap="round" opacity=".5"/>
+                    <line x1="112" y1="104" x2="227" y2="126" stroke="#b98dff" stroke-width="3.2" stroke-linecap="round" opacity=".5"/>
+                  </g>
+                  <path d="M 138 52 L 126 96" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/>
+                  <path d="M 149 50 L 155 57 L 146 62 Z" fill="#fff" opacity=".3"/>
+                  <line x1="146" y1="38" x2="141" y2="158" stroke="#33263d" stroke-width="1.4" opacity=".55"/>
+                  <line x1="144" y1="44" x2="91" y2="152" stroke="#fff" stroke-width="1" opacity=".4"/>
+                  <line x1="176" y1="24" x2="234" y2="140" stroke="#fffdfb" stroke-width="1.2" opacity=".55" stroke-linecap="round"/>
+                  <circle cx="146" cy="38" r="2.8" fill="#fffdfb" stroke="#33263d" stroke-width="1.4"/>
+                </g>
+
+                <g class="prism-hit">
+                  <ellipse cx="112" cy="104" rx="13" ry="9" fill="#fffdfb" opacity=".55" filter="url(#prismSoft)"/>
+                  <path d="M112 95 l1.9 5.3 5.3 1.9 -5.3 1.9 -1.9 5.3 -1.9 -5.3 -5.3 -1.9 5.3 -1.9 Z" fill="#fffdfb" opacity=".9"/>
                 </g>
 
                 <g class="prism-sparks" fill="#fffdfb">
                   <path class="spark-1" d="M262 46 l2.4 6.8 6.8 2.4 -6.8 2.4 -2.4 6.8 -2.4 -6.8 -6.8 -2.4 6.8 -2.4 Z" fill="#ffd2a8"/>
                   <path class="spark-2" d="M318 82 l1.8 5.2 5.2 1.8 -5.2 1.8 -1.8 5.2 -1.8 -5.2 -5.2 -1.8 5.2 -1.8 Z" fill="#cfe8ff"/>
                   <path class="spark-3" d="M288 140 l2 5.6 5.6 2 -5.6 2 -2 5.6 -2 -5.6 -5.6 -2 5.6 -2 Z" fill="#d9c6ff"/>
-                  <path class="spark-4" d="M340 166 l1.6 4.6 4.6 1.6 -4.6 1.6 -1.6 4.6 -1.6 -4.6 -4.6 -1.6 4.6 -1.6 Z" fill="#ffe6a8"/>
+                  <path class="spark-4" d="M338 172 l1.6 4.6 4.6 1.6 -4.6 1.6 -1.6 4.6 -1.6 -4.6 -4.6 -1.6 4.6 -1.6 Z" fill="#ffe6a8"/>
                   <circle cx="243" cy="24" r="1.8" opacity=".75"/>
                   <circle cx="306" cy="116" r="1.5" opacity=".6"/>
                   <circle cx="228" cy="180" r="1.6" opacity=".55"/>
@@ -174,30 +188,13 @@
                 </g>
               </g>
             </svg>
-            <div class="prism-3d" aria-hidden="true">
-              <div class="p3d-anchor">
-                <span class="p3d-shadow"></span>
-                <div class="p3d-float">
-                  <div class="p3d-rig">
-                    <div class="p3d-spin">
-                      <span class="p3d-face p3d-wall p3d-wall-1"></span>
-                      <span class="p3d-face p3d-wall p3d-wall-2"></span>
-                      <span class="p3d-face p3d-wall p3d-wall-3"></span>
-                      <span class="p3d-face p3d-cap p3d-cap-top"></span>
-                      <span class="p3d-face p3d-cap p3d-cap-bottom"></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <span class="p3d-spark p3d-spark-1"></span>
-              <span class="p3d-spark p3d-spark-2"></span>
-              <span class="p3d-spark p3d-spark-3"></span>
-            </div>
             <span class="prism-glint" aria-hidden="true"></span>
-            <span class="prism-dim prism-dim-1">依恋</span>
-            <span class="prism-dim prism-dim-2">表达</span>
-            <span class="prism-dim prism-dim-3">冲突</span>
-            <span class="prism-dim prism-dim-4">需求</span>
+            <div class="prism-dims">
+              <span class="prism-dim prism-dim-1">依恋</span>
+              <span class="prism-dim prism-dim-2">表达</span>
+              <span class="prism-dim prism-dim-3">冲突</span>
+              <span class="prism-dim prism-dim-4">需求</span>
+            </div>
           </div>
           <p class="preview-label">恋爱人格 × MBTI</p>
           <h2 class="preview-name">炽热直球的追光者</h2>

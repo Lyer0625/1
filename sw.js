@@ -11,11 +11,10 @@
  */
 'use strict';
 
-/* v15：两条改动合到一个版本 ——
-   1) 首页剧场预告带由深色舞台改为浅色半透明（透出底层封面），站点绝对地址换成新发布地址；
-   2) 桌面两栏首屏收起示例卡上的对话气泡与小棱头像，修掉压住左栏小字的重叠。
-   静态资源内容变了，必须换缓存名才能让老用户拿到新样式。 */
-var CACHE = 'relationship-prism-v15';
+/* v16：首页示例卡换成「白光入射 → 镜内分色 → 四束彩光」的玻璃棱镜插画，
+   去掉 WebGL/three.js 3D 层和 cards 右侧的维度标签（改为场景内图例），
+   首屏不再有挡住画面的粉色方块；three.js 与 hero-gl.js 一并移除。 */
+var CACHE = 'relationship-prism-v16';
 
 var CORE = [
   './',
@@ -58,11 +57,9 @@ var CORE = [
   'assets/promo-intro.jpg'
 ];
 
-/* v8 新增：纵深图层、立绘、标题字体、真 3D 棱镜（three.js 本地化，不请求外网） */
+/* v8 新增：纵深图层、立绘、标题字体（v16 起移除 three.js） */
 var DEPTH = [
   'js/depth.js',
-  'js/hero-gl.js',
-  'js/vendor/three.module.min.js',
   'assets/depth-sky.jpg',
   'assets/depth-mid.jpg',
   'assets/depth-fore.jpg',
@@ -112,7 +109,7 @@ self.addEventListener('activate', function (event) {
     await self.clients.claim();
     notify();
   })());
-  /* 第二层：纵深图层、字体分片、16 型精灵、three.js —— 慢慢补，不抢首屏带宽 */
+  /* 第二层：纵深图层、字体分片、16 型精灵 —— 慢慢补，不抢首屏带宽 */
   event.waitUntil((async function () {
     await new Promise(function (r) { setTimeout(r, 2500); });
     await addAll(DEPTH.concat(FONT_SHARDS, AVATARS));
