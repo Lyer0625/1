@@ -11,9 +11,9 @@
  */
 'use strict';
 
-/* v19：报告页目录纸卡加纯色兜底（不支持 color-mix 的浏览器也显示），
-   字色更深、字号提到 14px；移动端吸顶目录同样带兜底背景。 */
-var CACHE = 'relationship-prism-v19';
+/* v20：报告目录里未生成的条目可点——「关系规律」直接带去规律分析页录片段，
+   其余显示「完成对应步骤后自动出现」提示。 */
+var CACHE = 'relationship-prism-v20';
 
 var CORE = [
   './',

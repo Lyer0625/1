@@ -278,6 +278,18 @@
     var tocLinks = toc ? Array.prototype.slice.call(toc.querySelectorAll('a[data-toc]')) : [];
     var tocScheduled = false;
 
+    /* 未生成的条目仍可点：关系规律直接带去录片段，其余提示「生成后出现」 */
+    tocLinks.forEach(function (link) {
+      link.addEventListener('click', function (ev) {
+        if (!link.classList.contains('is-hidden')) return;
+        var key = link.getAttribute('data-toc');
+        if (key === 'pattern-section') {
+          ev.preventDefault();
+          window.location.href = 'pattern.html';
+        }
+      });
+    });
+
     function isShown(el) { return el && !el.classList.contains('hidden'); }
 
     function syncToc() {
@@ -291,6 +303,9 @@
           var target = doc.getElementById(link.getAttribute('data-toc'));
           var shown = isShown(target) && target.offsetHeight > 0;
           link.classList.toggle('is-hidden', !shown);
+          link.title = shown ? '' : (link.getAttribute('data-toc') === 'pattern-section'
+            ? '补 3–5 段相处片段后出现，点这里去录片段'
+            : '完成对应步骤后自动出现');
           if (shown) live += 1;
         });
         toc.classList.toggle('hidden', live === 0);
