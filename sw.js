@@ -11,9 +11,9 @@
  */
 'use strict';
 
-/* v17：四束出射光加亮芯与出射闪光、镜内分色更清晰；报告页左栏目录垫浅色纸卡，
-   压在背景图上也能读清。 */
-var CACHE = 'relationship-prism-v17';
+/* v18：示例卡光路按真实色散重画——镜内只留一束细彩线，到出射面才扇形分开；
+   紫光偏折大于黄、蓝、粉，出射点聚成一点。 */
+var CACHE = 'relationship-prism-v18';
 
 var CORE = [
   './',
