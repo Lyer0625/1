@@ -984,6 +984,7 @@ input:focus-visible {
     padding: 8px 0;
     margin-bottom: 14px;
     overflow-x: auto;
+    background: rgba(251, 246, 239, .95);
     background: color-mix(in srgb, var(--site-bg) 92%, transparent);
     backdrop-filter: blur(10px);
     border-left: 0;

@@ -11,9 +11,9 @@
  */
 'use strict';
 
-/* v18：示例卡光路按真实色散重画——镜内只留一束细彩线，到出射面才扇形分开；
-   紫光偏折大于黄、蓝、粉，出射点聚成一点。 */
-var CACHE = 'relationship-prism-v18';
+/* v19：报告页目录纸卡加纯色兜底（不支持 color-mix 的浏览器也显示），
+   字色更深、字号提到 14px；移动端吸顶目录同样带兜底背景。 */
+var CACHE = 'relationship-prism-v19';
 
 var CORE = [
   './',

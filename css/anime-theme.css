@@ -3284,21 +3284,22 @@ body { overflow-x: clip; }
 }
 .report-toc a.is-active i { color: var(--coral-deep); }
 .report-toc.is-single { display: none; }
-/* 桌面端目录直接叠在深色背景图上会读不清：垫一张浅色纸卡 */
+/* 桌面端目录直接叠在深色背景图上会读不清：垫一张浅色纸卡（带纯色兜底） */
 @media (min-width: 1001px) {
   .report-toc {
-    background: color-mix(in srgb, var(--paper) 93%, transparent);
-    border: 1.5px solid rgba(51, 38, 61, .3);
+    background: rgba(253, 248, 242, .96);
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    border: 1.5px solid rgba(51, 38, 61, .38);
     border-radius: 16px;
     padding: 16px 14px 14px 16px;
     box-shadow: 3px 3px 0 rgba(51, 38, 61, .14);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
   }
-  .report-toc-title { margin: 0 0 8px 4px; color: #55445c; }
-  .report-toc a { color: #4b3b53; }
-  .report-toc a i { color: rgba(75, 59, 83, .68); }
-  .report-toc a:hover { background: rgba(255, 255, 255, .55); }
+  .report-toc-title { margin: 0 0 8px 4px; color: #4a3850; }
+  .report-toc a { color: #3a2a42; font-size: 14px; }
+  .report-toc a i { color: rgba(58, 42, 66, .6); font-size: 11.5px; }
+  .report-toc a:hover { background: rgba(255, 255, 255, .6); }
   .report-toc a.is-active { color: var(--ink); }
 }
 
